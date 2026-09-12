@@ -105,7 +105,7 @@ function AuthScreen({ loading }: { loading: boolean }) {
   return <main className="auth-screen"><div className="auth-orbit auth-orbit-one" /><div className="auth-orbit auth-orbit-two" /><div className="auth-card"><Logo /><div className="auth-copy"><span className="eyebrow"><Sparkles size={15} /> Campus wellness platform</span><h1>Turn fitness into your next quest.</h1><p>Move, complete challenges, earn XP, and connect with your campus.</p></div><button className="primary-button auth-button" onClick={() => startLogin()} disabled={loading}>{loading ? "Checking session…" : "Continue with Manus"}<ChevronRight size={17} /></button><div className="auth-note"><ShieldCheck size={15} /> Secure sign-in. Your activity stays private.</div></div></main>;
 }
 
-function AuthenticatedHome() {
+function AuthenticatedHome({ user, onLogout }: { user: { name?: string | null; email?: string | null }; onLogout: () => void }) {
   const [active, setActive] = useState("Dashboard");
   const [mode, setMode] = useState<"campus" | "adult">("campus");
   const [dark, setDark] = useState(false);
@@ -208,9 +208,9 @@ function AuthenticatedHome() {
             <button className="icon-button" aria-label="Toggle theme" onClick={() => setDark((value) => !value)}>{dark ? <Sun size={19} /> : <Moon size={19} />}</button>
             <button className="icon-button notification-button" aria-label="Notifications" onClick={() => showToast("You have 3 new notifications")}><Bell size={19} /><span>3</span></button>
             <button className="profile-chip" onClick={() => setProfileOpen((value) => !value)} aria-expanded={profileOpen}>
-              <div className="avatar">AS</div><div className="profile-copy"><strong>Arjun Sharma</strong><span>B.Tech CSE · 2nd Year</span></div><ChevronRight size={16} className="profile-chevron" />
+              <div className="avatar">{(user.name ?? "F").slice(0, 2).toUpperCase()}</div><div className="profile-copy"><strong>{user.name ?? "FitQuest user"}</strong><span>{user.email ?? "Account profile"}</span></div><ChevronRight size={16} className="profile-chevron" />
             </button>
-            {profileOpen && <div className="profile-menu"><strong>Arjun Sharma</strong><div className="mode-switch"><span>Experience</span><button className={mode === "campus" ? "selected" : ""} onClick={() => switchMode("campus")}>Campus FitQuest</button><button className={mode === "adult" ? "selected" : ""} onClick={() => switchMode("adult")}>Adult Fitness</button></div><button onClick={() => { setDark(false); showToast("Light mode enabled"); }}>Light mode</button><button onClick={() => { setDark(true); showToast("Dark mode enabled"); }}>Dark mode</button><button onClick={() => showToast("Profile view coming soon")}>View profile</button></div>}
+            {profileOpen && <div className="profile-menu"><strong>{user.name ?? "FitQuest user"}</strong><div className="mode-switch"><span>Experience</span><button className={mode === "campus" ? "selected" : ""} onClick={() => switchMode("campus")}>Campus FitQuest</button><button className={mode === "adult" ? "selected" : ""} onClick={() => switchMode("adult")}>Adult Fitness</button></div><button onClick={() => { setDark(false); showToast("Light mode enabled"); }}>Light mode</button><button onClick={() => { setDark(true); showToast("Dark mode enabled"); }}>Dark mode</button><button onClick={() => { setProfileOpen(false); setActive("Profile"); }}>View profile</button><button onClick={onLogout}>Log out</button></div>}
           </div>
         </header>
 
@@ -224,7 +224,7 @@ function AuthenticatedHome() {
             <div className="intro-actions"><span className={`mode-pill ${isAdult ? "adult" : "campus"}`}>{isAdult ? "Adult Fitness" : "Campus FitQuest"}</span><button className="outline-button" onClick={() => setAiOpen(true)}><Sparkles size={16} /> Ask FitQuest AI</button></div>
           </section>
 
-          {isAdult ? <AdultDashboard onToast={showToast} /> : <>
+          {active === "Dashboard" ? (isAdult ? <AdultDashboard onToast={showToast} /> : <>
           <section className="stats-grid" aria-label="Fitness summary">
             <article className="card xp-card">
               <div className="xp-illustration"><Zap size={18} fill="currentColor" /></div>
@@ -269,7 +269,7 @@ function AuthenticatedHome() {
             <article className="card badges-card"><div className="section-header"><div><div className="section-title"><Award size={18} /> Your badges</div><span className="section-subtitle">5 of 12 unlocked</span></div><button className="link-button" onClick={() => handleNav("Challenges")}>View all</button></div><div className="badges-row">{[[Footprints, "Step Master", "5K steps in a day", "violet"], [Flame, "Consistent", "14-day streak", "coral"], [Sparkles, "Wellness Pro", "3 quests done", "mint"], [Users, "Campus Connect", "Join a community", "blue"]].map(([Icon, title, detail, tone]) => { const BadgeIcon = Icon as typeof Footprints; return <div className="badge-item" key={title as string}><div className={`badge-icon ${tone}`}><BadgeIcon size={20} /></div><strong>{title as string}</strong><span>{detail as string}</span></div> })}<div className="badge-item"><div className="badge-icon more-badge">+7</div><strong>More</strong><span>to discover</span></div></div></article>
             <article className="card simulator-card"><div><div className="section-title"><Watch size={18} /> Wearable simulator <span className="demo-label">DEMO SIMULATION</span></div><span className="section-subtitle">Validated server-side. Same activity service as real integrations.</span></div><div className="simulator-actions"><button disabled={simulatorMutation.isPending} onClick={() => runSimulation("STEPS", 1000)}>+1,000 Steps</button><button disabled={simulatorMutation.isPending} onClick={() => runSimulation("RUN", 30)}>+30 Min Run</button><button disabled={simulatorMutation.isPending} onClick={() => runSimulation("HEART_RATE_SPIKE", 165)}>Heart Rate Spike</button></div><div className="simulator-metrics"><span><Footprints size={15} /> {simulatedSteps.toLocaleString()} synced steps</span><span><Timer size={15} /> {simulatedMinutes} synced min</span><span><HeartPulse size={15} /> {simulatorMutation.isPending ? "Syncing…" : "Server verified"}</span></div></article>
           </section>
-          </>}
+          </>) : <FeatureView active={active} onToast={showToast} onOpenProfile={() => setActive("Settings")} onRunSimulation={runSimulation} userName={user.name ?? "FitQuest user"} status={dashboardProgress?.status ?? ""} onProfileSaved={() => void utils.auth.me.invalidate()} />}
         </div>
       </main>
 
@@ -282,8 +282,17 @@ function AuthenticatedHome() {
 }
 
 export default function Home() {
-  const { user, loading } = useAuth();
+  const { user, loading, logout } = useAuth();
   if (loading) return <AuthScreen loading />;
   if (!user) return <AuthScreen loading={false} />;
-  return <AuthenticatedHome />;
+  return <AuthenticatedHome user={user} onLogout={() => void logout()} />;
+}
+
+function FeatureView({ active, onToast, onOpenProfile, onRunSimulation, userName, status, onProfileSaved }: { active: string; onToast: (message: string) => void; onOpenProfile: () => void; onRunSimulation: (type: "STEPS" | "RUN" | "HEART_RATE_SPIKE", value?: number) => void; userName: string; status: string; onProfileSaved: () => void }) {
+  const [name, setName] = useState(userName);
+  const [profileStatus, setProfileStatus] = useState(status);
+  const profileMutation = trpc.auth.updateProfile.useMutation({ onSuccess: () => { onProfileSaved(); onToast("Profile saved"); }, onError: (error) => onToast(error.message) });
+  const items = active === "My Plan" ? ["Mon · Low-impact strength", "Wed · 20 min run", "Fri · Mobility reset"] : active === "Quests" ? ["20 min walk · 70% complete", "1,000 steps · Active", "Recovery check-in · Today"] : active === "Challenges" ? ["Step Master · 5K steps", "Consistent · 14-day streak", "Wellness Pro · 3 quests"] : active === "Campus Connect" ? ["Sunrise Run · Main Ground", "Mindful Monday · Student Center", "Weekend Wellness · Sports Hall"] : active === "Leaderboard" ? ["Computer Science · #3", "Electronics & Comm. · #8", "Mechanical Engg. · #12"] : ["Weekly active minutes", "Verified activity", "XP earned from activity"];
+  if (active === "Settings" || active === "Profile") return <section className="feature-view"><div className="feature-header"><div><div className="eyebrow"><Settings2 size={15} /> Profile & settings</div><h2>Keep your FitQuest profile current.</h2><p>Changes save to your account and remain after refresh and login.</p></div></div><div className="feature-form card"><label>Name<input value={name} onChange={(event) => setName(event.target.value)} maxLength={80} /></label><label>Status<input value={profileStatus} onChange={(event) => setProfileStatus(event.target.value)} placeholder="e.g. Building consistency" maxLength={140} /></label><div className="feature-actions"><button className="primary-button" disabled={profileMutation.isPending} onClick={() => profileMutation.mutate({ name, status: profileStatus.trim() || null })}>{profileMutation.isPending ? "Saving…" : "Save profile"}</button><button className="outline-button" onClick={onOpenProfile}>Open profile</button></div></div></section>;
+  return <section className="feature-view"><div className="feature-header"><div><div className="eyebrow"><Sparkles size={15} /> {active}</div><h2>{active === "My Plan" ? "Your week, made achievable." : active === "Quests" ? "Small wins compound." : active === "Challenges" ? "Collect proof of progress." : active === "Campus Connect" ? "Move together on campus." : active === "Leaderboard" ? "See how your activity stacks up." : "Your progress, from verified activity."}</h2><p>Every action below is connected to your FitQuest activity flow.</p></div><button className="primary-button" onClick={() => active === "Campus Connect" ? onToast("Joined Sunrise Run") : active === "Quests" ? onRunSimulation("RUN", 20) : onToast(`${active} action saved`)}>{active === "Campus Connect" ? "Join event" : active === "Quests" ? "Log progress" : "Save update"}<ChevronRight size={16} /></button></div><div className="feature-grid">{items.map((item, index) => <article className="card feature-card" key={item}><div className={`icon-tile ${index % 2 ? "mint" : "violet-tile"}`}>{active === "My Plan" ? <Goal size={20} /> : active === "Campus Connect" ? <Users size={20} /> : active === "Leaderboard" ? <Trophy size={20} /> : <Check size={20} />}</div><h3>{item}</h3><p>{active === "My Plan" ? "Open session details and start when ready." : active === "Campus Connect" ? "View details, participation, and rewards." : "Validated by your account activity."}</p><button className="link-button" onClick={() => onToast(`${item.split(" · ")[0]} opened`)}>View details <ChevronRight size={14} /></button></article>)}</div></section>;
 }

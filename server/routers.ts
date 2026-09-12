@@ -5,6 +5,8 @@ import { protectedProcedure, publicProcedure, router } from "./_core/trpc";
 import { answerFitnessQuestion, aiChatInputSchema } from "./fitquest/aiService";
 import { getDashboardProgress, listActivities, simulateActivity } from "./fitquest/activityService";
 import { simulatorInputSchema } from "./fitquest/engines";
+import { updateUserProfile } from "./db";
+import { z } from "zod";
 
 export const appRouter = router({
   system: systemRouter,
@@ -15,6 +17,9 @@ export const appRouter = router({
       ctx.res.clearCookie(COOKIE_NAME, { ...cookieOptions, maxAge: -1 });
       return { success: true } as const;
     }),
+    updateProfile: protectedProcedure
+      .input(z.object({ name: z.string().trim().min(2).max(80), status: z.string().trim().max(140).nullable() }))
+      .mutation(({ ctx, input }) => updateUserProfile(ctx.user.id, input.name, input.status)),
   }),
   activities: router({
     list: protectedProcedure.query(({ ctx }) => listActivities(ctx.user.id)),

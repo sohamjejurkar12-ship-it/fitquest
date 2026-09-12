@@ -96,6 +96,7 @@ export async function getDashboardProgress(userId: number) {
     xpTotal: profile.xpTotal,
     questProgress: profile.questProgress,
     streak: profile.streak,
+    status: profile.status ?? "",
     level: calculateLevel(profile.xpTotal),
     stepsTotal: rows.reduce((total, row) => total + (row.steps ?? 0), 0),
     activeMinutes: rows.reduce((total, row) => total + (row.durationMin ?? 0), 0),
