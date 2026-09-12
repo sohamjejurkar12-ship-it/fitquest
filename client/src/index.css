@@ -224,3 +224,6 @@ h1 { font-family: Manrope, sans-serif; font-size: clamp(28px, 3vw, 42px); line-h
 .floating-ai { animation: softFloat 3.8s ease-in-out infinite; }
 @keyframes softFloat { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-3px); } }
 @media (prefers-reduced-motion: reduce) { .card:hover { transform: none; } .floating-ai { animation: none; } }
+
+/* Preserve the primary XP accent above the shared glass surface rule. */
+.xp-card { background: linear-gradient(118deg, #5045d9, #766cf2 70%, #978efb); color: #ffffff; }
