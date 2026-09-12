@@ -5,12 +5,14 @@ import {
   Award,
   Bell,
   Bike,
+  CalendarCheck2,
   CalendarDays,
   Check,
   ChevronRight,
   Flame,
   Footprints,
   Goal,
+  HeartPulse,
   LayoutDashboard,
   Moon,
   MoreHorizontal,
@@ -21,6 +23,7 @@ import {
   Sparkles,
   Sun,
   Target,
+  Timer,
   Trophy,
   Users,
   Watch,
@@ -79,12 +82,33 @@ function Toast({ message }: { message: string }) {
   return <div className="toast"><Check size={16} />{message}</div>;
 }
 
+function AdultDashboard({ onToast }: { onToast: (message: string) => void }) {
+  return <>
+    <section className="adult-summary-grid">
+      <article className="card adult-goal-card"><div className="section-title"><Goal size={18} /> Weekly goal</div><div className="adult-goal-body"><ProgressRing value={68} size={142} /><div><h2>136 / 200 min</h2><p>64 minutes left this week. You are building a sustainable rhythm.</p><button className="primary-button" onClick={() => onToast("Workout plan opened")}><Play size={15} fill="currentColor" /> Start a workout <ChevronRight size={16} /></button></div></div></article>
+      <article className="card adult-stat-card"><div className="icon-tile mint"><HeartPulse size={20} /></div><span className="card-kicker">ACTIVE MINUTES</span><strong>136</strong><p>+18% vs last week</p><div className="mini-line"><span style={{ width: "72%" }} /></div></article>
+      <article className="card adult-stat-card"><div className="icon-tile violet-tile"><Timer size={20} /></div><span className="card-kicker">WORKOUTS</span><strong>4</strong><p>2 sessions remaining</p><div className="mini-line coral-line"><span style={{ width: "58%" }} /></div></article>
+    </section>
+    <section className="adult-grid">
+      <article className="card adult-chart-card"><div className="section-header"><div><div className="section-title"><Activity size={18} /> Progress trend</div><span className="section-subtitle">Active minutes · Last 7 days</span></div><button className="select-button" onClick={() => onToast("Date range selector coming soon")}>This week <ChevronRight size={14} /></button></div><div className="adult-chart"><div className="chart-grid-lines"><i /><i /><i /><i /></div><svg viewBox="0 0 520 150" preserveAspectRatio="none" role="img" aria-label="Weekly active minutes trend"><path d="M0 117 C45 104 64 112 105 82 S161 68 198 86 S249 106 286 64 S341 75 374 46 S432 70 462 32 S499 51 520 22" fill="none" stroke="var(--violet)" strokeWidth="4" strokeLinecap="round" /><path d="M0 117 C45 104 64 112 105 82 S161 68 198 86 S249 106 286 64 S341 75 374 46 S432 70 462 32 S499 51 520 22 L520 150 L0 150 Z" fill="url(#adultGradient)" opacity=".16" /><defs><linearGradient id="adultGradient" x1="0" x2="0" y1="0" y2="1"><stop stopColor="var(--violet)" /><stop offset="1" stopColor="var(--violet)" stopOpacity="0" /></linearGradient></defs></svg></div><div className="chart-axis"><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span><span>Sun</span></div></article>
+      <article className="card recommendation-card"><div className="section-title"><Sparkles size={18} /> Adaptive recommendation</div><div className="recommendation-icon"><HeartPulse size={22} /></div><h3>Low-impact strength</h3><p>20 min · Beginner friendly · No equipment</p><button className="outline-button small" onClick={() => onToast("Workout details opened")}>View workout <ChevronRight size={14} /></button></article>
+      <article className="card adult-calendar-card"><div className="section-header"><div><div className="section-title"><CalendarCheck2 size={18} /> Activity calendar</div><span className="section-subtitle">April 2026</span></div><button className="link-button" onClick={() => onToast("Full calendar coming soon")}>View all</button></div><div className="calendar-grid">{["M","T","W","T","F","S","S"].map((day, i) => <span className="calendar-day-label" key={`${day}-${i}`}>{day}</span>)}{Array.from({ length: 28 }, (_, i) => <span key={i} className={`calendar-day ${[1, 2, 5, 7, 8, 10, 14, 15, 18, 22, 24].includes(i) ? "active" : ""}`}>{i + 1}</span>)}</div></article>
+      <article className="card reminder-card"><div className="section-title"><Bell size={18} /> Reminders</div><div className="reminder-row"><div><strong>Evening mobility</strong><span>Today · 7:30 PM</span></div><button className="toggle-on" onClick={() => onToast("Reminder updated")}>On</button></div><div className="reminder-row"><div><strong>Weekly progress review</strong><span>Sunday · 10:00 AM</span></div><button className="toggle-on" onClick={() => onToast("Reminder updated")}>On</button></div></article>
+    </section>
+  </>;
+}
+
 export default function Home() {
   const [active, setActive] = useState("Dashboard");
+  const [mode, setMode] = useState<"campus" | "adult">("campus");
   const [dark, setDark] = useState(false);
   const [logged, setLogged] = useState(false);
+  const [simulatedSteps, setSimulatedSteps] = useState(0);
+  const [simulatedMinutes, setSimulatedMinutes] = useState(0);
   const [toast, setToast] = useState("");
   const [profileOpen, setProfileOpen] = useState(false);
+  const isAdult = mode === "adult";
+  const visibleNavItems = isAdult ? navItems.filter((item) => !["Challenges", "Campus Connect", "Leaderboard"].includes(item.label)) : navItems;
 
   const xp = logged ? 2_620 : 2_480;
   const questProgress = getQuestProgress(logged);
@@ -101,6 +125,13 @@ export default function Home() {
     if (label !== "Dashboard") showToast(`${label} view selected`);
   };
 
+  const switchMode = (nextMode: "campus" | "adult") => {
+    setMode(nextMode);
+    setActive("Dashboard");
+    setProfileOpen(false);
+    showToast(nextMode === "adult" ? "Adult Fitness mode enabled" : "Campus FitQuest mode enabled");
+  };
+
   const currentDate = useMemo(() => {
     return new Intl.DateTimeFormat("en-IN", { weekday: "long", month: "short", day: "numeric" }).format(new Date(2026, 3, 21));
   }, []);
@@ -113,7 +144,7 @@ export default function Home() {
           {(["Workspace", "Community", "Insights"] as const).map((group) => (
             <div className="nav-group" key={group}>
               <div className="nav-label">{group}</div>
-              {navItems.filter((item) => item.group === group).map(({ label, icon: Icon }) => (
+              {visibleNavItems.filter((item) => item.group === group).map(({ label, icon: Icon }) => (
                 <button key={label} className={`nav-item ${active === label ? "active" : ""}`} onClick={() => handleNav(label)}>
                   <Icon size={18} strokeWidth={active === label ? 2.4 : 1.8} />
                   <span>{label}</span>
@@ -139,7 +170,7 @@ export default function Home() {
             <button className="profile-chip" onClick={() => setProfileOpen((value) => !value)} aria-expanded={profileOpen}>
               <div className="avatar">AS</div><div className="profile-copy"><strong>Arjun Sharma</strong><span>B.Tech CSE · 2nd Year</span></div><ChevronRight size={16} className="profile-chevron" />
             </button>
-            {profileOpen && <div className="profile-menu"><strong>Arjun Sharma</strong><button onClick={() => { setDark(false); showToast("Light mode enabled"); }}>Light mode</button><button onClick={() => { setDark(true); showToast("Dark mode enabled"); }}>Dark mode</button><button onClick={() => showToast("Profile view coming soon")}>View profile</button></div>}
+            {profileOpen && <div className="profile-menu"><strong>Arjun Sharma</strong><div className="mode-switch"><span>Experience</span><button className={mode === "campus" ? "selected" : ""} onClick={() => switchMode("campus")}>Campus FitQuest</button><button className={mode === "adult" ? "selected" : ""} onClick={() => switchMode("adult")}>Adult Fitness</button></div><button onClick={() => { setDark(false); showToast("Light mode enabled"); }}>Light mode</button><button onClick={() => { setDark(true); showToast("Dark mode enabled"); }}>Dark mode</button><button onClick={() => showToast("Profile view coming soon")}>View profile</button></div>}
           </div>
         </header>
 
@@ -147,12 +178,13 @@ export default function Home() {
           <section className="page-intro">
             <div>
               <div className="eyebrow"><Sun size={16} /> {currentDate}</div>
-              <h1>Good morning, Arjun</h1>
+              <h1>{isAdult ? "A stronger day, Arjun" : "Good morning, Arjun"}</h1>
               <p>{activeHeading}</p>
             </div>
-            <button className="outline-button" onClick={() => showToast("Your wellness plan is up to date")}><Sparkles size={16} /> Ask FitQuest AI</button>
+            <div className="intro-actions"><span className={`mode-pill ${isAdult ? "adult" : "campus"}`}>{isAdult ? "Adult Fitness" : "Campus FitQuest"}</span><button className="outline-button" onClick={() => showToast("Your wellness plan is up to date")}><Sparkles size={16} /> Ask FitQuest AI</button></div>
           </section>
 
+          {isAdult ? <AdultDashboard onToast={showToast} /> : <>
           <section className="stats-grid" aria-label="Fitness summary">
             <article className="card xp-card">
               <div className="xp-illustration"><Zap size={18} fill="currentColor" /></div>
@@ -195,11 +227,13 @@ export default function Home() {
             <article className="card event-card"><div className="event-art"><div className="sun-disc" /><Bike size={46} /></div><div className="event-content"><div className="section-title"><CalendarDays size={18} /> Upcoming event</div><h3>Sunrise Run</h3><p><span><Waves size={14} /> Main Ground</span><span><CalendarDays size={14} /> Tomorrow, 6:30 AM</span></p></div><button className="outline-button small" onClick={() => showToast("Event details opened")}>View details <ChevronRight size={15} /></button></article>
 
             <article className="card badges-card"><div className="section-header"><div><div className="section-title"><Award size={18} /> Your badges</div><span className="section-subtitle">5 of 12 unlocked</span></div><button className="link-button" onClick={() => handleNav("Challenges")}>View all</button></div><div className="badges-row">{[[Footprints, "Step Master", "5K steps in a day", "violet"], [Flame, "Consistent", "14-day streak", "coral"], [Sparkles, "Wellness Pro", "3 quests done", "mint"], [Users, "Campus Connect", "Join a community", "blue"]].map(([Icon, title, detail, tone]) => { const BadgeIcon = Icon as typeof Footprints; return <div className="badge-item" key={title as string}><div className={`badge-icon ${tone}`}><BadgeIcon size={20} /></div><strong>{title as string}</strong><span>{detail as string}</span></div> })}<div className="badge-item"><div className="badge-icon more-badge">+7</div><strong>More</strong><span>to discover</span></div></div></article>
+            <article className="card simulator-card"><div><div className="section-title"><Watch size={18} /> Wearable simulator <span className="demo-label">DEMO SIMULATION</span></div><span className="section-subtitle">Use simulated records for the hackathon demo. No real wearable data.</span></div><div className="simulator-actions"><button onClick={() => { setSimulatedSteps((value) => value + 1000); showToast("Demo activity synced: +1,000 steps"); }}>+1,000 Steps</button><button onClick={() => { setSimulatedMinutes((value) => value + 30); showToast("Demo activity synced: +30 min run"); }}>+30 Min Run</button><button onClick={() => showToast("Demo heart-rate spike recorded")}>Heart Rate Spike</button></div><div className="simulator-metrics"><span><Footprints size={15} /> {simulatedSteps.toLocaleString()} demo steps</span><span><Timer size={15} /> {simulatedMinutes} demo min</span><span><HeartPulse size={15} /> Ready</span></div></article>
           </section>
+          </>}
         </div>
       </main>
 
-      <nav className="bottom-nav" aria-label="Mobile navigation">{navItems.slice(0, 5).map(({ label, icon: Icon }) => <button className={active === label ? "active" : ""} key={label} onClick={() => handleNav(label)}><Icon size={20} /><span>{label === "Campus Connect" ? "Connect" : label === "Dashboard" ? "Home" : label}</span></button>)}</nav>
+      <nav className="bottom-nav" aria-label="Mobile navigation">{(isAdult ? navItems.slice(0, 3).filter((item) => item.label !== "Quests") : navItems.slice(0, 5)).map(({ label, icon: Icon }) => <button className={active === label ? "active" : ""} key={label} onClick={() => handleNav(label)}><Icon size={20} /><span>{label === "Campus Connect" ? "Connect" : label === "Dashboard" ? "Home" : label}</span></button>)}</nav>
       <button className="floating-ai" onClick={() => showToast("AI coach: Try a 10-minute stretch after class") }><Sparkles size={17} /><span>Ask FitQuest AI</span></button>
       {toast && <Toast message={toast} />}
     </div>
