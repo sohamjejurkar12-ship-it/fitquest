@@ -31,6 +31,9 @@ import {
   Zap,
 } from "lucide-react";
 import { getQuestProgress, getXpProgress } from "@/lib/fitquest";
+import { trpc } from "@/lib/trpc";
+import { useAuth } from "@/_core/hooks/useAuth";
+import { startLogin } from "@/const";
 
 type NavItem = {
   label: string;
@@ -98,7 +101,15 @@ function AdultDashboard({ onToast }: { onToast: (message: string) => void }) {
   </>;
 }
 
+function AuthScreen({ loading }: { loading: boolean }) {
+  return <main className="auth-screen"><div className="auth-orbit auth-orbit-one" /><div className="auth-orbit auth-orbit-two" /><div className="auth-card"><Logo /><div className="auth-copy"><span className="eyebrow"><Sparkles size={15} /> Campus wellness platform</span><h1>Turn fitness into your next quest.</h1><p>Move, complete challenges, earn XP, and connect with your campus.</p></div><button className="primary-button auth-button" onClick={() => startLogin()} disabled={loading}>{loading ? "Checking session…" : "Continue with Manus"}<ChevronRight size={17} /></button><div className="auth-note"><ShieldCheck size={15} /> Secure sign-in. Your activity stays private.</div></div></main>;
+}
+
 export default function Home() {
+  const { user, loading } = useAuth();
+  if (loading) return <AuthScreen loading />;
+  if (!user) return <AuthScreen loading={false} />;
+
   const [active, setActive] = useState("Dashboard");
   const [mode, setMode] = useState<"campus" | "adult">("campus");
   const [dark, setDark] = useState(false);
@@ -106,18 +117,49 @@ export default function Home() {
   const [simulatedSteps, setSimulatedSteps] = useState(0);
   const [simulatedMinutes, setSimulatedMinutes] = useState(0);
   const [toast, setToast] = useState("");
+  const [aiOpen, setAiOpen] = useState(false);
+  const [aiInput, setAiInput] = useState("");
+  const [aiReply, setAiReply] = useState("");
   const [profileOpen, setProfileOpen] = useState(false);
   const isAdult = mode === "adult";
   const visibleNavItems = isAdult ? navItems.filter((item) => !["Challenges", "Campus Connect", "Leaderboard"].includes(item.label)) : navItems;
+
+  const showToast = (message: string) => {
+    setToast(message);
+    window.setTimeout(() => setToast(""), 2400);
+  };
+
+  const utils = trpc.useUtils();
+  const simulatorMutation = trpc.activities.simulate.useMutation({
+    onSuccess: (result, input) => {
+      if (input.type === "STEPS") setSimulatedSteps((value) => value + (input.value ?? 1000));
+      if (input.type === "RUN") setSimulatedMinutes((value) => value + (input.value ?? 30));
+      void utils.activities.list.invalidate();
+      void utils.dashboard.progress.invalidate();
+      showToast(`${input.type === "STEPS" ? "+1,000 steps" : input.type === "RUN" ? "+30 min run" : "Heart-rate spike recorded"} · ${result.xpTotal.toLocaleString()} XP total`);
+    },
+    onError: (error) => showToast(error.message),
+  });
+  const aiMutation = trpc.ai.chat.useMutation({
+    onSuccess: (result) => setAiReply(result.reply),
+    onError: (error) => setAiReply(error.message),
+  });
 
   const xp = logged ? 2_620 : 2_480;
   const questProgress = getQuestProgress(logged);
   const progressLabel = logged ? "20 / 20 min" : "14 / 20 min";
   const activeHeading = active === "Dashboard" ? "Your next quest starts now." : `${active} is ready for you.`;
 
-  const showToast = (message: string) => {
-    setToast(message);
-    window.setTimeout(() => setToast(""), 2400);
+  const runSimulation = (type: "STEPS" | "RUN" | "HEART_RATE_SPIKE", value?: number) => {
+    if (simulatorMutation.isPending) return;
+    simulatorMutation.mutate({ type, value });
+  };
+
+  const askAi = () => {
+    const message = aiInput.trim();
+    if (!message || aiMutation.isPending) return;
+    setAiReply("");
+    aiMutation.mutate({ message });
   };
 
   const handleNav = (label: string) => {
@@ -181,7 +223,7 @@ export default function Home() {
               <h1>{isAdult ? "A stronger day, Arjun" : "Good morning, Arjun"}</h1>
               <p>{activeHeading}</p>
             </div>
-            <div className="intro-actions"><span className={`mode-pill ${isAdult ? "adult" : "campus"}`}>{isAdult ? "Adult Fitness" : "Campus FitQuest"}</span><button className="outline-button" onClick={() => showToast("Your wellness plan is up to date")}><Sparkles size={16} /> Ask FitQuest AI</button></div>
+            <div className="intro-actions"><span className={`mode-pill ${isAdult ? "adult" : "campus"}`}>{isAdult ? "Adult Fitness" : "Campus FitQuest"}</span><button className="outline-button" onClick={() => setAiOpen(true)}><Sparkles size={16} /> Ask FitQuest AI</button></div>
           </section>
 
           {isAdult ? <AdultDashboard onToast={showToast} /> : <>
@@ -227,14 +269,15 @@ export default function Home() {
             <article className="card event-card"><div className="event-art"><div className="sun-disc" /><Bike size={46} /></div><div className="event-content"><div className="section-title"><CalendarDays size={18} /> Upcoming event</div><h3>Sunrise Run</h3><p><span><Waves size={14} /> Main Ground</span><span><CalendarDays size={14} /> Tomorrow, 6:30 AM</span></p></div><button className="outline-button small" onClick={() => showToast("Event details opened")}>View details <ChevronRight size={15} /></button></article>
 
             <article className="card badges-card"><div className="section-header"><div><div className="section-title"><Award size={18} /> Your badges</div><span className="section-subtitle">5 of 12 unlocked</span></div><button className="link-button" onClick={() => handleNav("Challenges")}>View all</button></div><div className="badges-row">{[[Footprints, "Step Master", "5K steps in a day", "violet"], [Flame, "Consistent", "14-day streak", "coral"], [Sparkles, "Wellness Pro", "3 quests done", "mint"], [Users, "Campus Connect", "Join a community", "blue"]].map(([Icon, title, detail, tone]) => { const BadgeIcon = Icon as typeof Footprints; return <div className="badge-item" key={title as string}><div className={`badge-icon ${tone}`}><BadgeIcon size={20} /></div><strong>{title as string}</strong><span>{detail as string}</span></div> })}<div className="badge-item"><div className="badge-icon more-badge">+7</div><strong>More</strong><span>to discover</span></div></div></article>
-            <article className="card simulator-card"><div><div className="section-title"><Watch size={18} /> Wearable simulator <span className="demo-label">DEMO SIMULATION</span></div><span className="section-subtitle">Use simulated records for the hackathon demo. No real wearable data.</span></div><div className="simulator-actions"><button onClick={() => { setSimulatedSteps((value) => value + 1000); showToast("Demo activity synced: +1,000 steps"); }}>+1,000 Steps</button><button onClick={() => { setSimulatedMinutes((value) => value + 30); showToast("Demo activity synced: +30 min run"); }}>+30 Min Run</button><button onClick={() => showToast("Demo heart-rate spike recorded")}>Heart Rate Spike</button></div><div className="simulator-metrics"><span><Footprints size={15} /> {simulatedSteps.toLocaleString()} demo steps</span><span><Timer size={15} /> {simulatedMinutes} demo min</span><span><HeartPulse size={15} /> Ready</span></div></article>
+            <article className="card simulator-card"><div><div className="section-title"><Watch size={18} /> Wearable simulator <span className="demo-label">DEMO SIMULATION</span></div><span className="section-subtitle">Validated server-side. Same activity service as real integrations.</span></div><div className="simulator-actions"><button disabled={simulatorMutation.isPending} onClick={() => runSimulation("STEPS", 1000)}>+1,000 Steps</button><button disabled={simulatorMutation.isPending} onClick={() => runSimulation("RUN", 30)}>+30 Min Run</button><button disabled={simulatorMutation.isPending} onClick={() => runSimulation("HEART_RATE_SPIKE", 165)}>Heart Rate Spike</button></div><div className="simulator-metrics"><span><Footprints size={15} /> {simulatedSteps.toLocaleString()} synced steps</span><span><Timer size={15} /> {simulatedMinutes} synced min</span><span><HeartPulse size={15} /> {simulatorMutation.isPending ? "Syncing…" : "Server verified"}</span></div></article>
           </section>
           </>}
         </div>
       </main>
 
       <nav className="bottom-nav" aria-label="Mobile navigation">{(isAdult ? navItems.slice(0, 3).filter((item) => item.label !== "Quests") : navItems.slice(0, 5)).map(({ label, icon: Icon }) => <button className={active === label ? "active" : ""} key={label} onClick={() => handleNav(label)}><Icon size={20} /><span>{label === "Campus Connect" ? "Connect" : label === "Dashboard" ? "Home" : label}</span></button>)}</nav>
-      <button className="floating-ai" onClick={() => showToast("AI coach: Try a 10-minute stretch after class") }><Sparkles size={17} /><span>Ask FitQuest AI</span></button>
+      <button className="floating-ai" onClick={() => setAiOpen(true)}><Sparkles size={17} /><span>Ask FitQuest AI</span></button>
+      {aiOpen && <div className="ai-drawer" role="dialog" aria-label="FitQuest AI"><div className="ai-drawer-header"><div><div className="section-title"><Sparkles size={18} /> FitQuest AI</div><span>Server-connected fitness guidance</span></div><button className="more-button" onClick={() => setAiOpen(false)} aria-label="Close AI">×</button></div><div className="ai-message">{aiReply || "Ask about a workout, recovery idea, or a sustainable plan. FitQuest AI does not diagnose medical conditions."}</div><div className="ai-input-row"><input value={aiInput} onChange={(event) => setAiInput(event.target.value)} onKeyDown={(event) => { if (event.key === "Enter") askAi(); }} placeholder="e.g. Give me a 20 min plan" maxLength={1000} /><button className="primary-button" onClick={askAi} disabled={aiMutation.isPending}>{aiMutation.isPending ? "Thinking…" : "Ask"}</button></div></div>}
       {toast && <Toast message={toast} />}
     </div>
   );

@@ -2,6 +2,7 @@ import { COOKIE_NAME } from "@shared/const";
 import { getSessionCookieOptions } from "./_core/cookies";
 import { systemRouter } from "./_core/systemRouter";
 import { protectedProcedure, publicProcedure, router } from "./_core/trpc";
+import { answerFitnessQuestion, aiChatInputSchema } from "./fitquest/aiService";
 import { getDashboardProgress, listActivities, simulateActivity } from "./fitquest/activityService";
 import { simulatorInputSchema } from "./fitquest/engines";
 
@@ -23,6 +24,11 @@ export const appRouter = router({
   }),
   dashboard: router({
     progress: protectedProcedure.query(({ ctx }) => getDashboardProgress(ctx.user.id)),
+  }),
+  ai: router({
+    chat: protectedProcedure
+      .input(aiChatInputSchema)
+      .mutation(({ ctx, input }) => answerFitnessQuestion(ctx.user.name ?? "FitQuest user", input.message)),
   }),
 });
 
