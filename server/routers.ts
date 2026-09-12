@@ -18,8 +18,8 @@ export const appRouter = router({
       return { success: true } as const;
     }),
     updateProfile: protectedProcedure
-      .input(z.object({ name: z.string().trim().min(2).max(80), status: z.string().trim().max(140).nullable() }))
-      .mutation(({ ctx, input }) => updateUserProfile(ctx.user.id, input.name, input.status)),
+      .input(z.object({ name: z.string().trim().min(2).max(80), status: z.string().trim().max(140).nullable(), username: z.string().trim().min(3).max(60).nullable(), institution: z.string().trim().max(180).nullable(), photoUrl: z.string().url().max(500).nullable() }))
+      .mutation(({ ctx, input }) => updateUserProfile(ctx.user.id, input.name, input.status, input.username, input.institution, input.photoUrl)),
   }),
   activities: router({
     list: protectedProcedure.query(({ ctx }) => listActivities(ctx.user.id)),

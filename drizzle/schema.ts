@@ -19,6 +19,9 @@ export const fitnessProfiles = mysqlTable("fitness_profiles", {
   streak: int("streak").default(14).notNull(),
   mode: mysqlEnum("mode", ["campus", "adult"]).default("campus").notNull(),
   status: varchar("status", { length: 140 }),
+  username: varchar("username", { length: 60 }),
+  institution: varchar("institution", { length: 180 }),
+  photoUrl: varchar("photoUrl", { length: 500 }),
   updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
 });
 
