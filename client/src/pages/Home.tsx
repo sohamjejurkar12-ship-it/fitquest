@@ -105,11 +105,7 @@ function AuthScreen({ loading }: { loading: boolean }) {
   return <main className="auth-screen"><div className="auth-orbit auth-orbit-one" /><div className="auth-orbit auth-orbit-two" /><div className="auth-card"><Logo /><div className="auth-copy"><span className="eyebrow"><Sparkles size={15} /> Campus wellness platform</span><h1>Turn fitness into your next quest.</h1><p>Move, complete challenges, earn XP, and connect with your campus.</p></div><button className="primary-button auth-button" onClick={() => startLogin()} disabled={loading}>{loading ? "Checking session…" : "Continue with Manus"}<ChevronRight size={17} /></button><div className="auth-note"><ShieldCheck size={15} /> Secure sign-in. Your activity stays private.</div></div></main>;
 }
 
-export default function Home() {
-  const { user, loading } = useAuth();
-  if (loading) return <AuthScreen loading />;
-  if (!user) return <AuthScreen loading={false} />;
-
+function AuthenticatedHome() {
   const [active, setActive] = useState("Dashboard");
   const [mode, setMode] = useState<"campus" | "adult">("campus");
   const [dark, setDark] = useState(false);
@@ -281,4 +277,11 @@ export default function Home() {
       {toast && <Toast message={toast} />}
     </div>
   );
+}
+
+export default function Home() {
+  const { user, loading } = useAuth();
+  if (loading) return <AuthScreen loading />;
+  if (!user) return <AuthScreen loading={false} />;
+  return <AuthenticatedHome />;
 }
