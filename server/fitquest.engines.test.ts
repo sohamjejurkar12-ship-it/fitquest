@@ -16,8 +16,8 @@ describe("FitQuest backend engines", () => {
     expect(calculateXp(activity, "SUSPICIOUS")).toBe(0);
   });
 
-  it("routes simulator input through the activity service", () => {
-    const result = simulateActivity(9001, { type: "RUN", value: 30 });
+  it("routes simulator input through the activity service", async () => {
+    const result = await simulateActivity(Math.floor(Math.random() * 900000) + 10000, { type: "RUN", value: 30 });
     expect(result.activity.provider).toBe("SIMULATOR");
     expect(result.activity.status).toBe("VERIFIED");
     expect(result.activity.xpAwarded).toBe(120);

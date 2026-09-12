@@ -126,10 +126,12 @@ function AuthenticatedHome() {
   };
 
   const utils = trpc.useUtils();
+  const { data: dashboardProgress } = trpc.dashboard.progress.useQuery();
   const simulatorMutation = trpc.activities.simulate.useMutation({
     onSuccess: (result, input) => {
       if (input.type === "STEPS") setSimulatedSteps((value) => value + (input.value ?? 1000));
       if (input.type === "RUN") setSimulatedMinutes((value) => value + (input.value ?? 30));
+      if (input.type === "RUN") setLogged(true);
       void utils.activities.list.invalidate();
       void utils.dashboard.progress.invalidate();
       showToast(`${input.type === "STEPS" ? "+1,000 steps" : input.type === "RUN" ? "+30 min run" : "Heart-rate spike recorded"} · ${result.xpTotal.toLocaleString()} XP total`);
@@ -141,9 +143,9 @@ function AuthenticatedHome() {
     onError: (error) => setAiReply(error.message),
   });
 
-  const xp = logged ? 2_620 : 2_480;
-  const questProgress = getQuestProgress(logged);
-  const progressLabel = logged ? "20 / 20 min" : "14 / 20 min";
+  const xp = dashboardProgress?.xpTotal ?? 0;
+  const questProgress = dashboardProgress?.questProgress ?? getQuestProgress(logged);
+  const progressLabel = questProgress >= 100 ? "20 / 20 min" : "14 / 20 min";
   const activeHeading = active === "Dashboard" ? "Your next quest starts now." : `${active} is ready for you.`;
 
   const runSimulation = (type: "STEPS" | "RUN" | "HEART_RATE_SPIKE", value?: number) => {
@@ -232,7 +234,7 @@ function AuthenticatedHome() {
               <div className="xp-meta"><span>Current level</span><span>{logged ? "380 XP to go" : "520 XP to go"}</span></div>
             </article>
             <article className="card streak-card">
-              <div className="card-heading"><div className="icon-tile mint"><Flame size={19} /></div><div><h3>14-day streak</h3><span>Keep it going!</span></div><ChevronRight size={18} className="muted-icon" /></div>
+              <div className="card-heading"><div className="icon-tile mint"><Flame size={19} /></div><div><h3>{dashboardProgress?.streak ?? 0}-day streak</h3><span>Keep it going!</span></div><ChevronRight size={18} className="muted-icon" /></div>
               <div className="streak-days">{["M", "T", "W", "T", "F", "S", "S"].map((day, index) => <div className={index < 6 ? "streak-day done" : "streak-day"} key={`${day}-${index}`}><span>{index < 6 ? <Check size={12} /> : "14"}</span><small>{day}</small></div>)}</div>
             </article>
             <article className="card quick-card">
@@ -245,14 +247,14 @@ function AuthenticatedHome() {
           <section className="dashboard-grid">
             <article className="card quest-card">
               <div className="section-header"><div><div className="section-title"><Target size={18} /> Daily quest</div><span className="section-subtitle">A small win for a stronger day</span></div><button className="more-button" aria-label="More quest options" onClick={() => showToast("Quest options coming soon")}><MoreHorizontal size={20} /></button></div>
-              <div className="quest-body"><div className="quest-copy"><h2>Complete a 20 min walk</h2><p>Get your steps in, boost your mood, and earn extra XP.</p><button className={`primary-button ${logged ? "complete" : ""}`} onClick={() => { setLogged(true); showToast("Quest complete. +140 XP earned"); }}>{logged ? <><Check size={17} /> Quest complete</> : <><Play size={16} fill="currentColor" /> Log activity</>}<ChevronRight size={17} /></button></div><ProgressRing value={questProgress} /></div>
+              <div className="quest-body"><div className="quest-copy"><h2>Complete a 20 min walk</h2><p>Get your steps in, boost your mood, and earn extra XP.</p><button className={`primary-button ${questProgress >= 100 ? "complete" : ""}`} disabled={simulatorMutation.isPending || questProgress >= 100} onClick={() => runSimulation("RUN", 20)}>{questProgress >= 100 ? <><Check size={17} /> Quest complete</> : <><Play size={16} fill="currentColor" /> Log activity</>}<ChevronRight size={17} /></button></div><ProgressRing value={questProgress} /></div>
               <div className="quest-foot"><span><Footprints size={16} /> {progressLabel}</span><span><Zap size={15} /> {logged ? "+140" : "+120"} XP reward</span></div>
             </article>
 
             <article className="card chart-card">
               <div className="section-header"><div><div className="section-title"><Activity size={18} /> Weekly activity</div><span className="section-subtitle">Minutes active · This week</span></div><button className="select-button" onClick={() => showToast("Date range selector coming soon")}>This week <ChevronRight size={14} /></button></div>
               <div className="bar-chart">{activityBars.map((height, index) => <div className="bar-column" key={days[index]}><div className={`bar ${index === 5 ? "highlight" : ""}`} style={{ height: `${height}%` }}><span>{height}</span></div><small>{days[index]}</small></div>)}</div>
-              <div className="metric-strip"><div><strong>4,230</strong><span><Footprints size={14} /> steps</span></div><div><strong>320</strong><span><Flame size={14} /> active mins</span></div><div><strong>{logged ? "1,380" : "1,240"}</strong><span><Zap size={14} /> XP earned</span></div></div>
+              <div className="metric-strip"><div><strong>{(dashboardProgress?.stepsTotal ?? 0).toLocaleString()}</strong><span><Footprints size={14} /> steps</span></div><div><strong>{dashboardProgress?.activeMinutes ?? 0}</strong><span><Flame size={14} /> active mins</span></div><div><strong>{xp.toLocaleString()}</strong><span><Zap size={14} /> XP earned</span></div></div>
             </article>
 
             <article className="card ranking-card">
