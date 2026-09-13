@@ -265,3 +265,6 @@ h1 { font-family: Manrope, sans-serif; font-size: clamp(28px, 3vw, 42px); line-h
 @media (max-width:600px) { .checklist-body { align-items:stretch !important; gap:14px !important; }.quest-card .checklist-body .progress-ring { align-self:center; flex-basis:170px; width:170px !important; height:170px !important; }.inline-checklist > button { font-size:12px; }.quest-card .quest-foot { flex-wrap:wrap; gap:8px; } }
 
 @media (max-width:600px) { .quest-card .checklist-body > .progress-ring { display:none; } .quest-card .checklist-body { display:block; } }
+
+.topbar { overflow:visible; z-index:30; }.topbar-tools { z-index:31; }.profile-menu { top:calc(100% + 10px); z-index:40; max-height:calc(100dvh - 100px); overflow-y:auto; }
+@media (max-width:600px) { .profile-menu { top:calc(100% + 8px); right:0; width:210px; max-width:calc(100vw - 20px); } }
