@@ -185,6 +185,8 @@ function AuthenticatedHome({ user, onLogout }: { user: { name?: string | null; e
 
   const xp = dashboardProgress?.xpTotal ?? 0;
   const level = dashboardProgress?.level ?? Math.max(1, Math.floor(xp / 3000) + 1);
+  const levelXp = xp % 3000;
+  const xpToNextLevel = 3000 - levelXp;
   const rank = getRank(level);
   const campusRank = Math.max(1, 128 - level * 4);
   const dailyPercent = dailyQuests.length ? Math.round((dailyDone.filter(Boolean).length / dailyQuests.length) * 100) : 0;
@@ -276,9 +278,9 @@ function AuthenticatedHome({ user, onLogout }: { user: { name?: string | null; e
             <article className="card xp-card">
               <div className="xp-illustration"><Zap size={18} fill="currentColor" /></div>
               <div className="card-kicker light-text">LEVEL {level}</div>
-              <div className="xp-number">{xp.toLocaleString()} <span>/ 3,000 XP</span></div>
-              <div className="xp-bar"><span style={{ width: `${getXpProgress(xp)}%` }} /></div>
-              <div className="xp-meta"><span>Current level</span><span>{logged ? "380 XP to go" : "520 XP to go"}</span></div>
+              <div className="xp-number">{levelXp.toLocaleString()} <span>/ 3,000 XP</span></div>
+              <div className="xp-bar"><span style={{ width: `${getXpProgress(levelXp)}%` }} /></div>
+              <div className="xp-meta"><span>Level {level} progress</span><span>{xpToNextLevel.toLocaleString()} XP to go</span></div>
             </article>
             <article className="card rank-badge-card" onClick={() => setActive("Rank Progress")}><RankEmblem asset={rank.asset} fallback={rank.icon} /><div className="rank-card-copy"><span className="card-kicker">CURRENT RANK</span><h3>{rank.name}</h3><p>Level {level} · View rank path</p></div><ChevronRight size={18} /></article>
             <article className="card streak-card" onClick={() => setStreakOpen((value) => !value)}>
