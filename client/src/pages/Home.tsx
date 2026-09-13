@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import {
   Activity,
   ArrowUpRight,
@@ -56,24 +56,28 @@ const activityBars = [48, 68, 55, 78, 45, 86, 62];
 const days = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
 
 function getRank(level: number) {
-  if (level <= 5) return { name: "Rookie", icon: "♙" };
-  if (level <= 10) return { name: "Beginner", icon: "✦" };
-  if (level <= 15) return { name: "Gold", icon: "★" };
-  if (level <= 20) return { name: "Diamond", icon: "◆" };
-  if (level <= 25) return { name: "Disciplined", icon: "⚔" };
-  if (level <= 35) return { name: "King", icon: "♛" };
-  return { name: "Emperor", icon: "♕" };
+  if (level <= 5) return { name: "Rookie", icon: "♙", asset: "" };
+  if (level <= 10) return { name: "Beginner", icon: "✦", asset: "/manus-storage/beginner_4d246630.png" };
+  if (level <= 15) return { name: "Gold", icon: "★", asset: "/manus-storage/gold_f2742423.png" };
+  if (level <= 20) return { name: "Diamond", icon: "◆", asset: "/manus-storage/diamond_3cdf4df3.png" };
+  if (level <= 25) return { name: "Disciplined", icon: "⚔", asset: "/manus-storage/disciplined_128ac959.png" };
+  if (level <= 35) return { name: "King", icon: "♛", asset: "/manus-storage/king_b6e62b1d.png" };
+  return { name: "Emperor", icon: "♕", asset: "/manus-storage/emperor_c5310e87.png" };
 }
 
 const rankTiers = [
-  { name: "Rookie", levels: "1–5", icon: "♙", achieved: 92 },
-  { name: "Beginner", levels: "6–10", icon: "✦", achieved: 71 },
-  { name: "Gold", levels: "11–15", icon: "★", achieved: 45 },
-  { name: "Diamond", levels: "16–20", icon: "◆", achieved: 28 },
-  { name: "Disciplined", levels: "21–25", icon: "⚔", achieved: 16 },
-  { name: "King", levels: "30–35", icon: "♛", achieved: 7 },
-  { name: "Emperor", levels: "35–40", icon: "♕", achieved: 2 },
+  { name: "Rookie", levels: "1–5", icon: "♙", asset: "", achieved: 92 },
+  { name: "Beginner", levels: "6–10", icon: "✦", asset: "/manus-storage/beginner_4d246630.png", achieved: 71 },
+  { name: "Gold", levels: "11–15", icon: "★", asset: "/manus-storage/gold_f2742423.png", achieved: 45 },
+  { name: "Diamond", levels: "16–20", icon: "◆", asset: "/manus-storage/diamond_3cdf4df3.png", achieved: 28 },
+  { name: "Disciplined", levels: "21–25", icon: "⚔", asset: "/manus-storage/disciplined_128ac959.png", achieved: 16 },
+  { name: "King", levels: "30–35", icon: "♛", asset: "/manus-storage/king_b6e62b1d.png", achieved: 7 },
+  { name: "Emperor", levels: "35–40", icon: "♕", asset: "/manus-storage/emperor_c5310e87.png", achieved: 2 },
 ];
+
+function RankEmblem({ asset, fallback, large = false }: { asset: string; fallback: string; large?: boolean }) {
+  return asset ? <img className={`rank-emblem ${large ? "large" : ""}`} src={asset} alt="Rank emblem" /> : <span className={`rank-symbol ${large ? "large" : ""}`}>{fallback}</span>;
+}
 
 function Logo() {
   return (
@@ -106,8 +110,8 @@ function Toast({ message }: { message: string }) {
   return <div className="toast"><Check size={16} />{message}</div>;
 }
 
-function RankProgressView({ level, rank }: { level: number; rank: { name: string; icon: string } }) {
-  return <section className="feature-view rank-page"><div className="feature-header"><div><div className="eyebrow"><Award size={15} /> Rank progress</div><h2>{rank.icon} {rank.name} · Level {level}</h2><p>Track every promotion, requirement, and community achievement.</p></div></div><div className="rank-progress-hero card"><div className="rank-symbol large">{rank.icon}</div><div><span className="card-kicker">CURRENT RANK</span><h3>{rank.name}</h3><p>Keep earning verified XP to unlock the next emblem.</p></div><div className="rank-hero-progress"><strong>{Math.min(100, (level / 40) * 100).toFixed(0)}%</strong><span>overall journey</span></div></div><div className="rank-list">{rankTiers.map((tier) => { const achieved = level >= Number(tier.levels.split("–")[0]); return <article className={`card rank-row ${achieved ? "achieved" : "locked"}`} key={tier.name}><div className="rank-symbol">{tier.icon}</div><div className="rank-row-copy"><h3>{tier.name} {achieved && <Check size={15} />}</h3><p>Levels {tier.levels} · Achieved by {tier.achieved}% of users</p><div className="rank-mini-bar"><span style={{ width: `${tier.achieved}%` }} /></div></div><span className="rank-state">{achieved ? "Achieved" : "Locked"}</span></article>; })}</div></section>;
+function RankProgressView({ level, rank }: { level: number; rank: { name: string; icon: string; asset: string } }) {
+  return <section className="feature-view rank-page"><div className="feature-header"><div><div className="eyebrow"><Award size={15} /> Rank progress</div><h2>{rank.name} · Level {level}</h2><p>Track every promotion, requirement, and community achievement.</p></div></div><div className="rank-progress-hero card"><RankEmblem asset={rank.asset} fallback={rank.icon} large /><div><span className="card-kicker">CURRENT RANK</span><h3>{rank.name}</h3><p>Keep earning verified XP to unlock the next emblem.</p></div><div className="rank-hero-progress"><strong>{Math.min(100, (level / 40) * 100).toFixed(0)}%</strong><span>overall journey</span></div></div><div className="rank-list">{rankTiers.map((tier) => { const achieved = level >= Number(tier.levels.split("–")[0]); return <article className={`card rank-row ${achieved ? "achieved" : "locked"}`} key={tier.name}><RankEmblem asset={tier.asset} fallback={tier.icon} /><div className="rank-row-copy"><h3>{tier.name} {achieved && <Check size={15} />}</h3><p>Levels {tier.levels} · Achieved by {tier.achieved}% of users</p><div className="rank-mini-bar"><span style={{ width: `${tier.achieved}%` }} /></div></div><span className="rank-state">{achieved ? "Achieved" : "Locked"}</span></article>; })}</div></section>;
 }
 
 function AdultDashboard({ onToast }: { onToast: (message: string) => void }) {
@@ -152,6 +156,7 @@ function AuthenticatedHome({ user, onLogout }: { user: { name?: string | null; e
   const [dailyDone, setDailyDone] = useState<boolean[]>([false, false, false, false]);
   const [newQuest, setNewQuest] = useState("");
   const [range, setRange] = useState<"This week" | "Last week">("This week");
+  const [now, setNow] = useState(() => new Date());
   const isAdult = mode === "adult";
   const visibleNavItems = isAdult ? navItems.filter((item) => !["Challenges", "Campus Connect", "Leaderboard"].includes(item.label)) : navItems;
 
@@ -210,9 +215,10 @@ function AuthenticatedHome({ user, onLogout }: { user: { name?: string | null; e
     showToast(nextMode === "adult" ? "Adult Fitness mode enabled" : "Campus FitQuest mode enabled");
   };
 
-  const currentDate = useMemo(() => {
-    return new Intl.DateTimeFormat("en-IN", { weekday: "long", month: "short", day: "numeric" }).format(new Date(2026, 3, 21));
-  }, []);
+  useEffect(() => { const timer = window.setInterval(() => setNow(new Date()), 30_000); return () => window.clearInterval(timer); }, []);
+  const currentDate = useMemo(() => new Intl.DateTimeFormat(undefined, { weekday: "long", month: "short", day: "numeric", hour: "numeric", minute: "2-digit" }).format(now), [now]);
+  const greeting = now.getHours() < 12 ? "Good morning" : now.getHours() < 18 ? "Good afternoon" : "Good evening";
+  const quote = now.getDate() % 2 ? "Small steps today become strength tomorrow." : "Consistency beats intensity when you keep showing up.";
 
     return (
     <div className={`app-shell ${dark ? "theme-dark" : ""}`}>
@@ -258,8 +264,8 @@ function AuthenticatedHome({ user, onLogout }: { user: { name?: string | null; e
           <section className="page-intro">
             <div>
               <div className="eyebrow"><Sun size={16} /> {currentDate}</div>
-              <h1>{isAdult ? `A stronger day, ${user.name ?? "there"}` : `Good morning, ${user.name ?? "there"}`}</h1>
-              <p>{activeHeading}</p>
+              <h1>{isAdult ? `A stronger day, ${user.name ?? "there"}` : `${greeting}, ${user.name ?? "there"}`}</h1>
+              <p>{activeHeading}</p><p className="motivation-quote">“{quote}”</p>
             </div>
             <div className="intro-actions"><span className={`mode-pill ${isAdult ? "adult" : "campus"}`}>{isAdult ? "Adult Fitness" : "Campus FitQuest"}</span><button className="outline-button" onClick={() => setAiOpen(true)}><Sparkles size={16} /> Ask FitQuest AI</button></div>
           </section>
@@ -273,10 +279,10 @@ function AuthenticatedHome({ user, onLogout }: { user: { name?: string | null; e
               <div className="xp-bar"><span style={{ width: `${getXpProgress(xp)}%` }} /></div>
               <div className="xp-meta"><span>Current level</span><span>{logged ? "380 XP to go" : "520 XP to go"}</span></div>
             </article>
-            <article className="card rank-badge-card" onClick={() => setActive("Rank Progress")}><div className="rank-symbol">{rank.icon}</div><div><span className="card-kicker">CURRENT RANK</span><h3>{rank.name}</h3><p>Level {level} · View rank path</p></div><ChevronRight size={18} /></article>
+            <article className="card rank-badge-card" onClick={() => setActive("Rank Progress")}><RankEmblem asset={rank.asset} fallback={rank.icon} /><div className="rank-card-copy"><span className="card-kicker">CURRENT RANK</span><h3>{rank.name}</h3><p>Level {level} · View rank path</p></div><ChevronRight size={18} /></article>
             <article className="card streak-card" onClick={() => setStreakOpen((value) => !value)}>
               <div className="card-heading"><div className="icon-tile mint"><Flame size={19} /></div><div><h3>{dashboardProgress?.streak ?? 0}-day streak</h3><span>Keep it going!</span></div><ChevronRight size={18} className="muted-icon" /></div>
-              <div className="streak-days">{["M", "T", "W", "T", "F", "S", "S"].map((day, index) => <div className={index < 6 ? "streak-day done" : "streak-day"} key={`${day}-${index}`}><span>{index < 6 ? <Check size={12} /> : "14"}</span><small>{day}</small></div>)}</div>{streakOpen && <div className="mini-popover"><strong>Previous 2 weeks</strong><span>Week 1 · 5 quests completed</span><span>Week 2 · 7 quests completed</span><span>14-day streak maintained</span></div>}
+              <div className="streak-days">{["M", "T", "W", "T", "F", "S", "S"].map((day, index) => <div className={index < 6 ? "streak-day done" : "streak-day"} key={`${day}-${index}`}><span>{index < 6 ? <Check size={12} /> : "14"}</span><small>{day}</small></div>)}</div>
             </article>
             <article className="card quick-card">
               <div className="quick-icon"><Watch size={21} /></div>
@@ -287,8 +293,8 @@ function AuthenticatedHome({ user, onLogout }: { user: { name?: string | null; e
 
           <section className="dashboard-grid">
             <article className="card quest-card">
-              <div className="section-header"><div><div className="section-title"><Target size={18} /> Daily quest</div><span className="section-subtitle">A small win for a stronger day</span></div><button className="more-button" aria-label="More quest options" onClick={() => setQuestMenuOpen((value) => !value)}><MoreHorizontal size={20} /></button>{questMenuOpen && <div className="mini-popover checklist-popover"><strong>Daily checklist</strong>{dailyQuests.map((quest, index) => <button className={dailyDone[index] ? "checked" : ""} key={`${quest}-${index}`} onClick={() => setDailyDone((items) => items.map((done, itemIndex) => itemIndex === index ? !done : done))}>{dailyDone[index] ? "✓" : "○"} {quest}</button>)}<div className="checklist-add"><input value={newQuest} onChange={(event) => setNewQuest(event.target.value)} placeholder="Add a daily quest" /><button aria-label="Add daily quest" onClick={() => { if (!newQuest.trim()) return; setDailyQuests((items) => [...items, newQuest.trim()]); setDailyDone((items) => [...items, false]); setNewQuest(""); }}>+</button></div><div className="completion-pie" style={{ background: `conic-gradient(var(--violet) ${dailyPercent}%, var(--surface-2) 0)` }}><span>{dailyPercent}%</span></div><small>{dailyDone.filter(Boolean).length} of {dailyQuests.length} complete</small></div>}</div>
-              <div className="quest-body"><div className="quest-copy"><h2>Complete a 20 min walk</h2><p>Get your steps in, boost your mood, and earn extra XP.</p><button className={`primary-button ${questProgress >= 100 ? "complete" : ""}`} disabled={simulatorMutation.isPending || questProgress >= 100} onClick={() => runSimulation("RUN", 20)}>{questProgress >= 100 ? <><Check size={17} /> Quest complete</> : <><Play size={16} fill="currentColor" /> Log activity</>}<ChevronRight size={17} /></button></div><ProgressRing value={questProgress} /></div>
+              <div className="section-header"><div><div className="section-title"><Target size={18} /> Daily quest</div><span className="section-subtitle">Tap the check to manage today's checklist</span></div><button className="checklist-trigger" aria-label="Open daily checklist" onClick={() => setQuestMenuOpen((value) => !value)}><Check size={20} /></button>{questMenuOpen && <div className="mini-popover checklist-popover"><strong>Daily checklist</strong>{dailyQuests.map((quest, index) => <button className={dailyDone[index] ? "checked" : ""} key={`${quest}-${index}`} onClick={() => setDailyDone((items) => items.map((done, itemIndex) => itemIndex === index ? !done : done))}>{dailyDone[index] ? "✓" : "○"} {quest}</button>)}<div className="checklist-add"><input value={newQuest} onChange={(event) => setNewQuest(event.target.value)} placeholder="Add a daily quest" /><button aria-label="Add daily quest" onClick={() => { if (!newQuest.trim()) return; setDailyQuests((items) => [...items, newQuest.trim()]); setDailyDone((items) => [...items, false]); setNewQuest(""); }}>+</button></div><div className="completion-pie" style={{ background: `conic-gradient(var(--violet) ${dailyPercent}%, var(--surface-2) 0)` }}><span>{dailyPercent}%</span></div><small>{dailyDone.filter(Boolean).length} of {dailyQuests.length} complete</small></div>}</div>
+              <div className="quest-body"><div className="quest-copy"><h2>Complete a 20 min walk</h2><button className={`primary-button ${questProgress >= 100 ? "complete" : ""}`} disabled={simulatorMutation.isPending || questProgress >= 100} onClick={() => runSimulation("RUN", 20)}>{questProgress >= 100 ? <><Check size={17} /> Quest complete</> : <><Play size={16} fill="currentColor" /> Log activity</>}<ChevronRight size={17} /></button></div><ProgressRing value={questProgress} /></div>
               <div className="quest-foot"><span><Footprints size={16} /> {progressLabel}</span><span><Zap size={15} /> {logged ? "+140" : "+120"} XP reward</span></div>
             </article>
 
@@ -318,6 +324,7 @@ function AuthenticatedHome({ user, onLogout }: { user: { name?: string | null; e
       <button className="floating-ai" onClick={() => setAiOpen(true)}><Sparkles size={17} /><span>Ask FitQuest AI</span></button>
       {aiOpen && <div className="ai-drawer" role="dialog" aria-label="FitQuest AI"><div className="ai-drawer-header"><div><div className="section-title"><Sparkles size={18} /> FitQuest AI</div><span>Server-connected fitness guidance</span></div><button className="more-button" onClick={() => setAiOpen(false)} aria-label="Close AI">×</button></div><div className="ai-message">{aiReply || "Ask about a workout, recovery idea, or a sustainable plan. FitQuest AI does not diagnose medical conditions."}</div><div className="ai-input-row"><input value={aiInput} onChange={(event) => setAiInput(event.target.value)} onKeyDown={(event) => { if (event.key === "Enter") askAi(); }} placeholder="e.g. Give me a 20 min plan" maxLength={1000} /><button className="primary-button" onClick={askAi} disabled={aiMutation.isPending}>{aiMutation.isPending ? "Thinking…" : "Ask"}</button></div></div>}
       {details && <div className="detail-overlay" role="dialog" aria-modal="true"><div className="detail-dialog card"><button className="more-button detail-close" onClick={() => setDetails(null)} aria-label="Close details">×</button><div className="eyebrow"><Sparkles size={15} /> FitQuest details</div><h2>Here’s what you need to know</h2><p>{details}</p><button className="primary-button" onClick={() => { setDetails(null); showToast("Action saved to your activity"); }}>Got it <Check size={16} /></button></div></div>}
+      {streakOpen && <div className="detail-overlay streak-overlay" role="dialog" aria-modal="true"><div className="detail-dialog card streak-dialog"><button className="more-button detail-close" onClick={() => setStreakOpen(false)} aria-label="Close streak history">×</button><div className="eyebrow"><Flame size={15} /> 14-day streak</div><h2>Your last two weeks</h2><div className="streak-history-row"><strong>Week 1</strong><span>5 quests completed</span><Check size={17} /></div><div className="streak-history-row"><strong>Week 2</strong><span>7 quests completed</span><Check size={17} /></div><p className="streak-summary">14-day streak maintained. Keep the momentum going.</p></div></div>}
       {toast && <Toast message={toast} />}
     </div>
   );
@@ -365,7 +372,7 @@ function AnalyticsView({ onDetails }: { onDetails: (message: string) => void }) 
   return <section className="feature-view"><div className="feature-header"><div><div className="eyebrow"><Activity size={15} /> Analytics</div><h2>Your progress, in motion.</h2><p>Review activity, daily quest completion, and your 30-day trend.</p></div></div><div className="analytics-grid"><article className="card analytics-card"><div className="section-title"><Activity size={18} /> Weekly activity</div><div className="bar-chart">{weekly.map((height, index) => <div className="bar-column" key={days[index]}><div className="bar" style={{ height: `${height}%` }} /><small>{days[index]}</small></div>)}</div><button className="link-button" onClick={() => onDetails("Weekly activity is calculated from verified steps, runs, and workout minutes.")}>How this is calculated <ChevronRight size={14} /></button></article><article className="card analytics-card"><div className="section-title"><Target size={18} /> Daily quests</div><div className="quest-bars">{["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"].map((day, index) => <div key={day}><span>{day}</span><i style={{ width: `${[72, 100, 40, 88, 65, 100, 52][index]}%` }} /></div>)}</div><button className="link-button" onClick={() => onDetails("Daily quest completion counts only quests completed by validated activity.")}>Quest methodology <ChevronRight size={14} /></button></article><article className="card analytics-card monthly-card"><div className="section-title"><Zap size={18} /> Monthly progress</div><svg viewBox="0 0 600 170" preserveAspectRatio="none" role="img" aria-label="Thirty day progress trend"><path d="M0 142 C50 134 70 120 105 130 S165 104 200 112 S255 76 300 95 S355 60 402 70 S470 42 510 55 S565 26 600 32" fill="none" stroke="var(--violet)" strokeWidth="5" strokeLinecap="round" /></svg><div className="metric-strip"><div><strong>30</strong><span>days tracked</span></div><div><strong>82%</strong><span>goal progress</span></div><div><strong>+18%</strong><span>vs last month</span></div></div></article></div></section>;
 }
 
-function FeatureView({ active, onToast, onDetails, onOpenProfile, onLogout, onRunSimulation, level, rank, userName, status, username: savedUsername, institution: savedInstitution, photoUrl: savedPhotoUrl, onProfileSaved }: { active: string; onToast: (message: string) => void; onDetails: (message: string) => void; onOpenProfile: () => void; onLogout: () => void; onRunSimulation: (type: "STEPS" | "RUN" | "HEART_RATE_SPIKE", value?: number) => void; level: number; rank: { name: string; icon: string }; userName: string; status: string; username: string; institution: string; photoUrl: string; onProfileSaved: () => void }) {
+function FeatureView({ active, onToast, onDetails, onOpenProfile, onLogout, onRunSimulation, level, rank, userName, status, username: savedUsername, institution: savedInstitution, photoUrl: savedPhotoUrl, onProfileSaved }: { active: string; onToast: (message: string) => void; onDetails: (message: string) => void; onOpenProfile: () => void; onLogout: () => void; onRunSimulation: (type: "STEPS" | "RUN" | "HEART_RATE_SPIKE", value?: number) => void; level: number; rank: { name: string; icon: string; asset: string }; userName: string; status: string; username: string; institution: string; photoUrl: string; onProfileSaved: () => void }) {
   const [name, setName] = useState(userName);
   const [profileStatus, setProfileStatus] = useState(status);
   const [username, setUsername] = useState(savedUsername);
