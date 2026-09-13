@@ -268,3 +268,6 @@ h1 { font-family: Manrope, sans-serif; font-size: clamp(28px, 3vw, 42px); line-h
 
 .topbar { overflow:visible; z-index:30; }.topbar-tools { z-index:31; }.profile-menu { top:calc(100% + 10px); z-index:40; max-height:calc(100dvh - 100px); overflow-y:auto; }
 @media (max-width:600px) { .profile-menu { top:calc(100% + 8px); right:0; width:210px; max-width:calc(100vw - 20px); } }
+
+.profile-menu { position:fixed; top:74px; right:24px; z-index:100; width:210px; max-height:calc(100dvh - 90px); overflow-y:auto; }.profile-menu .mode-switch { display:flex; flex-direction:column; gap:4px; padding:7px 0 10px; margin:3px 0 8px; }.profile-menu .mode-switch button { display:block; min-height:34px; visibility:visible; opacity:1; }.profile-menu .mode-switch button.selected { display:block; }
+@media (max-width:600px) { .profile-menu { top:62px; right:10px; width:220px; max-width:calc(100vw - 20px); } }
