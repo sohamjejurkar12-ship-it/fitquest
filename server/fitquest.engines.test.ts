@@ -7,7 +7,7 @@ describe("FitQuest backend engines", () => {
     const activity = normalizeSimulatorInput({ type: "STEPS", value: 1000 });
     expect(classifyActivity(activity)).toBe("VERIFIED");
     expect(calculateXp(activity, "VERIFIED")).toBe(20);
-    expect(calculateLevel(3000)).toBe(7);
+    expect(calculateLevel(3000)).toBe(2);
   });
 
   it("rejects suspiciously large activity input", () => {

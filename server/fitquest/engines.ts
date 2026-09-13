@@ -31,7 +31,7 @@ export function calculateXp(activity: NormalizedActivity, status: ActivityStatus
 }
 
 export function calculateLevel(xpTotal: number): number {
-  return Math.max(1, Math.floor(xpTotal / 500) + 1);
+  return Math.max(1, Math.floor(xpTotal / 3000) + 1);
 }
 
 export function calculateQuestProgress(current: number, activity: NormalizedActivity): number {
