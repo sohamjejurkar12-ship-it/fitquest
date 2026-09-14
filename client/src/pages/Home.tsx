@@ -131,7 +131,7 @@ function AdultDashboard({ onToast, onDetails }: { onToast: (message: string) => 
 }
 
 function AuthScreen({ loading }: { loading: boolean }) {
-  return <main className="auth-screen"><div className="auth-orbit auth-orbit-one" /><div className="auth-orbit auth-orbit-two" /><div className="auth-card"><Logo /><div className="auth-copy"><span className="eyebrow"><Sparkles size={15} /> Campus wellness platform</span><h1>Turn fitness into your next quest.</h1><p>Move, complete challenges, earn XP, and connect with your campus.</p></div><button className="primary-button auth-button" onClick={() => startLogin()} disabled={loading}>{loading ? "Checking session…" : "Continue with Manus"}<ChevronRight size={17} /></button><div className="auth-note"><ShieldCheck size={15} /> Secure sign-in. Your activity stays private.</div></div></main>;
+  return <main className="animated-auth"><div className="auth-aurora auth-aurora-one" /><div className="auth-aurora auth-aurora-two" /><div className="auth-aurora auth-aurora-three" /><div className="auth-orbit auth-orbit-one" /><div className="auth-orbit auth-orbit-two" /><div className="auth-particles" /> <div className="animated-auth-content"><header><Logo /></header><div className="animated-auth-main"><section className="animated-auth-copy"><span className="auth-badge"><span /> Campus Wellness Platform</span><h1>Move.<br /><em>Track.</em><br />Grow.</h1><p>Turn your everyday movement into your next quest.</p><div className="auth-stats"><div><strong>12K+</strong><span>Active Students</span></div><div><strong>340+</strong><span>Daily Quests</span></div><div><strong>98%</strong><span>Completion Rate</span></div></div></section><section className="animated-auth-card"><div className="auth-card-logo"><Logo /></div><span className="auth-card-kicker"><Sparkles size={13} /> Campus Wellness Platform</span><h2>Turn fitness into your next quest.</h2><p>Move, complete challenges, earn XP, and connect with your campus.</p><button className="auth-continue" onClick={() => startLogin()} disabled={loading}>{loading ? "Checking session…" : "Continue to FitQuest"}<ChevronRight size={18} /></button><div className="auth-note"><ShieldCheck size={14} /> Secure sign-in. Your activity stays private.</div></section></div><footer>App &amp; website is still in progress</footer></div></main>;
 }
 
 function AuthenticatedHome({ user, onLogout }: { user: { name?: string | null; email?: string | null }; onLogout: () => void }) {
@@ -174,7 +174,7 @@ function AuthenticatedHome({ user, onLogout }: { user: { name?: string | null; e
       if (input.type === "RUN") setLogged(true);
       void utils.activities.list.invalidate();
       void utils.dashboard.progress.invalidate();
-      showToast(`${input.type === "STEPS" ? "+1,000 steps" : input.type === "RUN" ? "+30 min run" : "Heart-rate spike recorded"} · ${result.xpTotal.toLocaleString()} XP total`);
+      showToast(`${input.type === "STEPS" ? "+1,000 steps" : input.type === "RUN" ? (input.value === 12.5 ? "+50 XP log progress" : `+${input.value ?? 30} min run`) : "+10 XP checklist task"} · Level ${result.level}`);
     },
     onError: (error) => showToast(error.message),
   });
