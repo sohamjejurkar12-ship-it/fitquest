@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 30 26" role="img" aria-label="FitQuest logo">
+  <defs>
+    <linearGradient id="fitquest-purple" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#a78bfa"/>
+      <stop offset="1" stop-color="#4333cc"/>
+    </linearGradient>
+  </defs>
+  <g transform="skewX(-14)">
+    <rect x="3" y="10" width="8" height="16" rx="2" fill="url(#fitquest-purple)"/>
+    <rect x="12" y="1" width="8" height="25" rx="2" fill="url(#fitquest-purple)"/>
+    <rect x="21" y="14" width="8" height="12" rx="2" fill="url(#fitquest-purple)"/>
+  </g>
+</svg>

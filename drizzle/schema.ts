@@ -12,6 +12,14 @@ export const users = mysqlTable("users", {
   lastSignedIn: timestamp("lastSignedIn").defaultNow().notNull(),
 });
 
+export const friendships = mysqlTable("friendships", {
+  requesterId: int("requesterId").notNull(),
+  recipientId: int("recipientId").notNull(),
+  status: mysqlEnum("status", ["pending", "accepted"]).default("pending").notNull(),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+  updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
+}, table => ({ primaryKey: primaryKey({ columns: [table.requesterId, table.recipientId] }) }));
+
 export const fitnessProfiles = mysqlTable("fitness_profiles", {
   userId: int("userId").primaryKey().notNull(),
   xpTotal: int("xpTotal").default(0).notNull(),

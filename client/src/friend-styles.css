@@ -1,0 +1,23 @@
+/* FitQuest friend system: glass cards, clear request states, and mobile-safe rows. */
+.friend-layout { display: grid; gap: 16px; }
+.friend-search-card, .friend-list-card { padding: 20px; }
+.friend-search-card .section-title, .friend-list-card .section-title { display: flex; align-items: center; gap: 8px; color: var(--text); font-weight: 800; }
+.friend-search-card .section-title svg, .friend-list-card .section-title svg { color: var(--violet); }
+.friend-search-input { display: flex; align-items: center; gap: 9px; min-height: 44px; margin-top: 15px; padding: 0 13px; border: 1px solid var(--border); border-radius: 12px; background: color-mix(in srgb, var(--surface-2) 62%, transparent); }
+.friend-search-input svg { color: var(--muted); flex: 0 0 auto; }
+.friend-search-input input { min-width: 0; width: 100%; border: 0; outline: 0; color: var(--text); background: transparent; font: inherit; }
+.friend-results { display: grid; gap: 2px; margin-top: 10px; }
+.friend-columns { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.friend-row { display: flex; align-items: center; gap: 11px; min-width: 0; padding: 12px 0; border-bottom: 1px solid var(--border); }
+.friend-row:last-child { border-bottom: 0; }
+.friend-avatar { display: grid; place-items: center; width: 38px; height: 38px; flex: 0 0 38px; overflow: hidden; border-radius: 50%; color: #fff; background: linear-gradient(135deg, var(--violet), #6f63eb); font-weight: 800; }
+.friend-avatar img { width: 100%; height: 100%; object-fit: cover; }
+.friend-copy { display: grid; min-width: 0; flex: 1; gap: 2px; }
+.friend-copy strong, .friend-copy span, .friend-copy small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.friend-copy strong { color: var(--text); font-size: 13px; }
+.friend-copy span, .friend-copy small { color: var(--muted); font-size: 10px; }
+.friend-copy small { color: var(--faint); }
+.count-pill { display: inline-grid; place-items: center; min-width: 20px; height: 20px; padding: 0 6px; border-radius: 999px; color: var(--violet); background: var(--violet-soft); font-size: 10px; }
+.empty-state { margin: 15px 0 2px; color: var(--muted); font-size: 12px; line-height: 1.5; }
+.icon-button.danger { color: #c6555b; }
+@media (max-width: 700px) { .friend-columns { grid-template-columns: 1fr; gap: 12px; }.friend-search-card, .friend-list-card { padding: 15px; }.friend-row { gap: 9px; }.friend-copy span { font-size: 9px; } }

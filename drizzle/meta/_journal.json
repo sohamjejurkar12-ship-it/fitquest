@@ -43,6 +43,13 @@
       "when": 1789447084808,
       "tag": "0005_clean_infant_terrible",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "5",
+      "when": 1789447769192,
+      "tag": "0006_fixed_thena",
+      "breakpoints": true
     }
   ]
 }

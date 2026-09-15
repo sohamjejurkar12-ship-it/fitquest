@@ -8,7 +8,7 @@ import { simulatorInputSchema } from "./fitquest/engines";
 import { updateUserProfile } from "./db";
 import { addDailyQuest, completeDailyQuest, deleteDailyQuest, listDailyQuests, updateDailyQuest } from "./fitquest/questService";
 import { getPlan, savePlan } from "./fitquest/planService";
-import { getCampusLeaderboard, joinChallenge, joinClub, joinEvent, leaveClub, leaveEvent, listChallenges, listClubs, listEvents } from "./fitquest/communityService";
+import { acceptFriendRequest, getCampusLeaderboard, joinChallenge, joinClub, joinEvent, leaveClub, leaveEvent, listChallenges, listClubs, listEvents, listFriends, removeFriend, searchUsers, sendFriendRequest } from "./fitquest/communityService";
 import { z } from "zod";
 
 export const appRouter = router({
@@ -54,6 +54,11 @@ export const appRouter = router({
     challenges: protectedProcedure.query(({ ctx }) => listChallenges(ctx.user.id)),
     joinChallenge: protectedProcedure.input(z.object({ challengeId: z.number().int().positive() })).mutation(({ ctx, input }) => joinChallenge(ctx.user.id, input.challengeId)),
     leaderboard: protectedProcedure.query(({ ctx }) => getCampusLeaderboard(ctx.user.id)),
+    friends: protectedProcedure.query(({ ctx }) => listFriends(ctx.user.id)),
+    searchUsers: protectedProcedure.input(z.object({ query: z.string().trim().min(2).max(60) })).query(({ ctx, input }) => searchUsers(ctx.user.id, input.query)),
+    sendFriendRequest: protectedProcedure.input(z.object({ targetUserId: z.number().int().positive() })).mutation(({ ctx, input }) => sendFriendRequest(ctx.user.id, input.targetUserId)),
+    acceptFriendRequest: protectedProcedure.input(z.object({ requesterId: z.number().int().positive() })).mutation(({ ctx, input }) => acceptFriendRequest(ctx.user.id, input.requesterId)),
+    removeFriend: protectedProcedure.input(z.object({ otherUserId: z.number().int().positive() })).mutation(({ ctx, input }) => removeFriend(ctx.user.id, input.otherUserId)),
   }),
   ai: router({
     chat: protectedProcedure
