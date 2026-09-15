@@ -3,7 +3,7 @@ import { desc, eq } from "drizzle-orm";
 import { TRPCError } from "@trpc/server";
 import { activities, fitnessProfiles } from "../../drizzle/schema";
 import { getDb } from "../db";
-import { calculateLevel, calculateQuestProgress, calculateXp, classifyActivity, normalizeSimulatorInput, simulatorInputSchema } from "./engines";
+import { calculateLevel, calculateQuestProgress, calculateXp, classifyActivity, getLevelProgress, normalizeSimulatorInput, simulatorInputSchema } from "./engines";
 import type { ActivityOutcome, ActivityRecord } from "./types";
 
 const requireDb = async () => {
@@ -80,7 +80,7 @@ export async function simulateActivity(userId: number, rawInput: unknown): Promi
 
   const saved = await db.select().from(activities).where(eq(activities.id, activityId)).limit(1);
   if (!saved[0]) throw new TRPCError({ code: "INTERNAL_SERVER_ERROR", message: "Activity was not returned after saving." });
-  return { activity: toActivityRecord(saved[0]), xpTotal: nextXpTotal, level: calculateLevel(nextXpTotal), questProgress: nextQuestProgress, streak: profile.streak };
+  return { activity: toActivityRecord(saved[0]), xpTotal: nextXpTotal, level: calculateLevel(nextXpTotal), levelProgress: getLevelProgress(nextXpTotal), questProgress: nextQuestProgress, streak: profile.streak };
 }
 
 export async function listActivities(userId: number): Promise<ActivityRecord[]> {
@@ -92,15 +92,24 @@ export async function listActivities(userId: number): Promise<ActivityRecord[]> 
 export async function getDashboardProgress(userId: number) {
   const profile = await getOrCreateProfile(userId);
   const rows = await dbSelectUserActivities(userId);
+  const levelProgress = getLevelProgress(profile.xpTotal);
+  let badges: string[] = [];
+  try {
+    const parsed = JSON.parse(profile.badges ?? "[]");
+    badges = Array.isArray(parsed) ? parsed.filter((value): value is string => typeof value === "string") : [];
+  } catch {}
   return {
     xpTotal: profile.xpTotal,
     questProgress: profile.questProgress,
     streak: profile.streak,
+    totalQuestsCompleted: profile.totalQuestsCompleted,
+    badges,
     status: profile.status ?? "",
     username: profile.username ?? "",
     institution: profile.institution ?? "",
     photoUrl: profile.photoUrl ?? "",
-    level: calculateLevel(profile.xpTotal),
+    level: levelProgress.level,
+    levelProgress,
     stepsTotal: rows.reduce((total, row) => total + (row.steps ?? 0), 0),
     activeMinutes: rows.reduce((total, row) => total + (row.durationMin ?? 0), 0),
   };

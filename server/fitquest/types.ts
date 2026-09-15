@@ -24,6 +24,7 @@ export type ActivityOutcome = {
   activity: ActivityRecord;
   xpTotal: number;
   level: number;
+  levelProgress: { level: number; currentThreshold: number; nextThreshold: number; earned: number; remaining: number; percent: number };
   questProgress: number;
   streak: number;
 };

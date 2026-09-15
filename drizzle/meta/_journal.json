@@ -22,6 +22,27 @@
       "when": 1789213502030,
       "tag": "0002_conscious_riptide",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "5",
+      "when": 1789401274197,
+      "tag": "0003_funny_dreadnoughts",
+      "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "5",
+      "when": 1789446910886,
+      "tag": "0004_white_molly_hayes",
+      "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "5",
+      "when": 1789447084808,
+      "tag": "0005_clean_infant_terrible",
+      "breakpoints": true
     }
   ]
 }

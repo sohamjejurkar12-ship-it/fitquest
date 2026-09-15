@@ -14,15 +14,29 @@ export const users = mysqlTable("users", {
 
 export const fitnessProfiles = mysqlTable("fitness_profiles", {
   userId: int("userId").primaryKey().notNull(),
-  xpTotal: int("xpTotal").default(2480).notNull(),
-  questProgress: int("questProgress").default(70).notNull(),
-  streak: int("streak").default(14).notNull(),
+  xpTotal: int("xpTotal").default(0).notNull(),
+  questProgress: int("questProgress").default(0).notNull(),
+  streak: int("streak").default(0).notNull(),
+  totalQuestsCompleted: int("totalQuestsCompleted").default(0).notNull(),
+  lastQuestDate: varchar("lastQuestDate", { length: 10 }),
+  badges: text("badges"),
+  planJson: text("planJson"),
   mode: mysqlEnum("mode", ["campus", "adult"]).default("campus").notNull(),
   status: varchar("status", { length: 140 }),
   username: varchar("username", { length: 60 }),
   institution: varchar("institution", { length: 180 }),
   photoUrl: varchar("photoUrl", { length: 500 }),
   updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
+});
+
+export const dailyQuests = mysqlTable("daily_quests", {
+  id: int("id").autoincrement().primaryKey(),
+  userId: int("userId").notNull(),
+  title: varchar("title", { length: 180 }).notNull(),
+  questDate: varchar("questDate", { length: 10 }).notNull(),
+  completed: int("completed").default(0).notNull(),
+  completedAt: timestamp("completedAt"),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
 });
 
 export const activities = mysqlTable("activities", {
@@ -44,3 +58,48 @@ export type User = typeof users.$inferSelect;
 export type InsertUser = typeof users.$inferInsert;
 export type FitnessProfile = typeof fitnessProfiles.$inferSelect;
 export type Activity = typeof activities.$inferSelect;
+
+export const campusEvents = mysqlTable("campus_events", {
+  id: int("id").autoincrement().primaryKey(),
+  title: varchar("title", { length: 180 }).notNull(),
+  description: varchar("description", { length: 500 }).notNull(),
+  location: varchar("location", { length: 180 }).notNull(),
+  startsAt: timestamp("startsAt").notNull(),
+  xpReward: int("xpReward").default(80).notNull(),
+});
+
+export const eventParticipants = mysqlTable("event_participants", {
+  eventId: int("eventId").notNull(),
+  userId: int("userId").notNull(),
+  joinedAt: timestamp("joinedAt").defaultNow().notNull(),
+  completed: int("completed").default(0).notNull(),
+}, table => ({ primaryKey: primaryKey({ columns: [table.eventId, table.userId] }) }));
+
+export const campusClubs = mysqlTable("campus_clubs", {
+  id: int("id").autoincrement().primaryKey(),
+  name: varchar("name", { length: 120 }).notNull(),
+  description: varchar("description", { length: 500 }).notNull(),
+});
+
+export const clubMembers = mysqlTable("club_members", {
+  clubId: int("clubId").notNull(),
+  userId: int("userId").notNull(),
+  joinedAt: timestamp("joinedAt").defaultNow().notNull(),
+}, table => ({ primaryKey: primaryKey({ columns: [table.clubId, table.userId] }) }));
+
+export const campusChallenges = mysqlTable("campus_challenges", {
+  id: int("id").autoincrement().primaryKey(),
+  title: varchar("title", { length: 180 }).notNull(),
+  description: varchar("description", { length: 500 }).notNull(),
+  target: int("target").notNull(),
+  unit: varchar("unit", { length: 40 }).notNull(),
+  xpReward: int("xpReward").default(100).notNull(),
+});
+
+export const challengeProgress = mysqlTable("challenge_progress", {
+  challengeId: int("challengeId").notNull(),
+  userId: int("userId").notNull(),
+  progress: int("progress").default(0).notNull(),
+  completed: int("completed").default(0).notNull(),
+  updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
+}, table => ({ primaryKey: primaryKey({ columns: [table.challengeId, table.userId] }) }));
