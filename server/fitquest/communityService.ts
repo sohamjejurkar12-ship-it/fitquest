@@ -73,12 +73,15 @@ export async function leaveClub(userId: number, clubId: number) {
 
 export async function listChallenges(userId: number) {
   const db = await ensureSeedData();
-  const [challenges, progress] = await Promise.all([
+  const [challenges, progress, allProgress] = await Promise.all([
     db.select().from(campusChallenges).orderBy(desc(campusChallenges.id)),
     db.select().from(challengeProgress).where(eq(challengeProgress.userId, userId)),
+    db.select().from(challengeProgress),
   ]);
   const progressById = new Map(progress.map(item => [item.challengeId, item]));
-  return challenges.map(challenge => ({ ...challenge, progress: progressById.get(challenge.id)?.progress ?? 0, completed: Boolean(progressById.get(challenge.id)?.completed) }));
+  const teamById = new Map<number, { progress: number; participants: number }>();
+  allProgress.forEach(item => { const current = teamById.get(item.challengeId) ?? { progress: 0, participants: 0 }; teamById.set(item.challengeId, { progress: current.progress + item.progress, participants: current.participants + 1 }); });
+  return challenges.map(challenge => ({ ...challenge, joined: progressById.has(challenge.id), progress: progressById.get(challenge.id)?.progress ?? 0, completed: Boolean(progressById.get(challenge.id)?.completed), proofUrl: progressById.get(challenge.id)?.proofUrl ?? null, proofStatus: progressById.get(challenge.id)?.proofStatus ?? "none", teamProgress: teamById.get(challenge.id)?.progress ?? 0, teamParticipants: teamById.get(challenge.id)?.participants ?? 0 }));
 }
 
 export async function joinChallenge(userId: number, challengeId: number) {

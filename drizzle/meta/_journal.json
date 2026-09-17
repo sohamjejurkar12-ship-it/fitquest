@@ -50,6 +50,13 @@
       "when": 1789447769192,
       "tag": "0006_fixed_thena",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "5",
+      "when": 1789613462455,
+      "tag": "0007_graceful_omega_sentinel",
+      "breakpoints": true
     }
   ]
 }

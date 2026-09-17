@@ -34,7 +34,32 @@ export const fitnessProfiles = mysqlTable("fitness_profiles", {
   username: varchar("username", { length: 60 }),
   institution: varchar("institution", { length: 180 }),
   photoUrl: varchar("photoUrl", { length: 500 }),
+  visibility: mysqlEnum("visibility", ["public", "friends", "private"]).default("public").notNull(),
   updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
+});
+
+export const achievements = mysqlTable("achievements", {
+  id: int("id").autoincrement().primaryKey(),
+  slug: varchar("slug", { length: 60 }).notNull().unique(),
+  title: varchar("title", { length: 120 }).notNull(),
+  description: varchar("description", { length: 300 }).notNull(),
+  icon: varchar("icon", { length: 30 }).notNull(),
+});
+
+export const userAchievements = mysqlTable("user_achievements", {
+  userId: int("userId").notNull(),
+  achievementId: int("achievementId").notNull(),
+  unlockedAt: timestamp("unlockedAt").defaultNow().notNull(),
+}, table => ({ primaryKey: primaryKey({ columns: [table.userId, table.achievementId] }) }));
+
+export const notifications = mysqlTable("notifications", {
+  id: int("id").autoincrement().primaryKey(),
+  userId: int("userId").notNull(),
+  type: varchar("type", { length: 40 }).notNull(),
+  title: varchar("title", { length: 140 }).notNull(),
+  body: varchar("body", { length: 300 }).notNull(),
+  read: int("read").default(0).notNull(),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
 });
 
 export const dailyQuests = mysqlTable("daily_quests", {
@@ -109,5 +134,7 @@ export const challengeProgress = mysqlTable("challenge_progress", {
   userId: int("userId").notNull(),
   progress: int("progress").default(0).notNull(),
   completed: int("completed").default(0).notNull(),
+  proofUrl: varchar("proofUrl", { length: 500 }),
+  proofStatus: mysqlEnum("proofStatus", ["none", "submitted", "verified"]).default("none").notNull(),
   updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
 }, table => ({ primaryKey: primaryKey({ columns: [table.challengeId, table.userId] }) }));

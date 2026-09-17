@@ -108,6 +108,7 @@ export async function getDashboardProgress(userId: number) {
     username: profile.username ?? "",
     institution: profile.institution ?? "",
     photoUrl: profile.photoUrl ?? "",
+    visibility: profile.visibility,
     level: levelProgress.level,
     levelProgress,
     stepsTotal: rows.reduce((total, row) => total + (row.steps ?? 0), 0),

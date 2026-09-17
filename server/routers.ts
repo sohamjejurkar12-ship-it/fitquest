@@ -9,6 +9,7 @@ import { updateUserProfile } from "./db";
 import { addDailyQuest, completeDailyQuest, deleteDailyQuest, listDailyQuests, updateDailyQuest } from "./fitquest/questService";
 import { getPlan, savePlan } from "./fitquest/planService";
 import { acceptFriendRequest, getCampusLeaderboard, joinChallenge, joinClub, joinEvent, leaveClub, leaveEvent, listChallenges, listClubs, listEvents, listFriends, removeFriend, searchUsers, sendFriendRequest } from "./fitquest/communityService";
+import { getAchievements, getNotifications, getWellnessIndex, markNotificationsRead, submitChallengeProof } from "./fitquest/engagementService";
 import { z } from "zod";
 
 export const appRouter = router({
@@ -21,8 +22,8 @@ export const appRouter = router({
       return { success: true } as const;
     }),
     updateProfile: protectedProcedure
-      .input(z.object({ name: z.string().trim().min(2).max(80), status: z.string().trim().max(140).nullable(), username: z.string().trim().min(3).max(60).nullable(), institution: z.string().trim().max(180).nullable(), photoUrl: z.string().url().max(500).nullable() }))
-      .mutation(({ ctx, input }) => updateUserProfile(ctx.user.id, input.name, input.status, input.username, input.institution, input.photoUrl)),
+      .input(z.object({ name: z.string().trim().min(2).max(80), status: z.string().trim().max(140).nullable(), username: z.string().trim().min(3).max(60).nullable(), institution: z.string().trim().max(180).nullable(), photoUrl: z.string().url().max(500).nullable(), visibility: z.enum(["public", "friends", "private"]).default("public") }))
+      .mutation(({ ctx, input }) => updateUserProfile(ctx.user.id, input.name, input.status, input.username, input.institution, input.photoUrl, input.visibility)),
   }),
   activities: router({
     list: protectedProcedure.query(({ ctx }) => listActivities(ctx.user.id)),
@@ -53,12 +54,19 @@ export const appRouter = router({
     leaveClub: protectedProcedure.input(z.object({ clubId: z.number().int().positive() })).mutation(({ ctx, input }) => leaveClub(ctx.user.id, input.clubId)),
     challenges: protectedProcedure.query(({ ctx }) => listChallenges(ctx.user.id)),
     joinChallenge: protectedProcedure.input(z.object({ challengeId: z.number().int().positive() })).mutation(({ ctx, input }) => joinChallenge(ctx.user.id, input.challengeId)),
+    submitProof: protectedProcedure.input(z.object({ challengeId: z.number().int().positive(), proofUrl: z.string().url().max(500) })).mutation(({ ctx, input }) => submitChallengeProof(ctx.user.id, input.challengeId, input.proofUrl)),
     leaderboard: protectedProcedure.query(({ ctx }) => getCampusLeaderboard(ctx.user.id)),
     friends: protectedProcedure.query(({ ctx }) => listFriends(ctx.user.id)),
     searchUsers: protectedProcedure.input(z.object({ query: z.string().trim().min(2).max(60) })).query(({ ctx, input }) => searchUsers(ctx.user.id, input.query)),
     sendFriendRequest: protectedProcedure.input(z.object({ targetUserId: z.number().int().positive() })).mutation(({ ctx, input }) => sendFriendRequest(ctx.user.id, input.targetUserId)),
     acceptFriendRequest: protectedProcedure.input(z.object({ requesterId: z.number().int().positive() })).mutation(({ ctx, input }) => acceptFriendRequest(ctx.user.id, input.requesterId)),
     removeFriend: protectedProcedure.input(z.object({ otherUserId: z.number().int().positive() })).mutation(({ ctx, input }) => removeFriend(ctx.user.id, input.otherUserId)),
+  }),
+  engagement: router({
+    achievements: protectedProcedure.query(({ ctx }) => getAchievements(ctx.user.id)),
+    notifications: protectedProcedure.query(({ ctx }) => getNotifications(ctx.user.id)),
+    markNotificationsRead: protectedProcedure.mutation(({ ctx }) => markNotificationsRead(ctx.user.id)),
+    wellnessIndex: protectedProcedure.query(({ ctx }) => getWellnessIndex(ctx.user.id)),
   }),
   ai: router({
     chat: protectedProcedure

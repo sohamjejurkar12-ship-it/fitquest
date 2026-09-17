@@ -21,3 +21,29 @@
 .empty-state { margin: 15px 0 2px; color: var(--muted); font-size: 12px; line-height: 1.5; }
 .icon-button.danger { color: #c6555b; }
 @media (max-width: 700px) { .friend-columns { grid-template-columns: 1fr; gap: 12px; }.friend-search-card, .friend-list-card { padding: 15px; }.friend-row { gap: 9px; }.friend-copy span { font-size: 9px; } }
+
+.wellness-card { min-height: 180px; }
+.wellness-score { margin-left: auto; color: var(--violet); font-size: 30px; letter-spacing: -.04em; }
+.wellness-card p { margin: 12px 0; color: var(--muted); }
+.wellness-bar, .wellness-factor i { display: block; overflow: hidden; height: 7px; border-radius: 999px; background: var(--surface-2); }
+.wellness-bar span, .wellness-factor b { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, var(--violet), #6ee7b7); }
+.wellness-breakdown { display: flex; justify-content: space-between; gap: 8px; margin-top: 10px; color: var(--faint); font-size: 10px; }
+.wellness-hero-score { display: flex; align-items: baseline; gap: 10px; margin: 14px 0 16px; }
+.wellness-hero-score strong { color: var(--violet); font-size: 48px; letter-spacing: -.06em; }
+.wellness-hero-score span { color: var(--muted); font-size: 12px; }
+.wellness-factor { display: grid; grid-template-columns: 1fr 38px; gap: 7px 10px; margin-top: 12px; color: var(--muted); font-size: 11px; }
+.wellness-factor strong { color: var(--text); text-align: right; }
+.wellness-factor i { grid-column: 1 / -1; height: 5px; }
+.achievement-list { display: grid; gap: 8px; margin-top: 14px; }
+.achievement-row { display: flex; align-items: center; gap: 9px; padding: 8px 0; border-bottom: 1px solid var(--border); }
+.achievement-row > div:nth-child(2) { display: grid; flex: 1; gap: 2px; min-width: 0; }
+.achievement-row strong { color: var(--text); font-size: 12px; }
+.achievement-row span { overflow: hidden; color: var(--muted); font-size: 10px; text-overflow: ellipsis; white-space: nowrap; }
+.achievement-row > small { color: var(--violet); font-weight: 800; }
+.achievement-row.locked { opacity: .62; }
+.proof-form { display: grid; gap: 8px; margin: 12px 0; }
+.proof-form input { min-height: 36px; padding: 0 10px; border: 1px solid var(--border); border-radius: 9px; color: var(--text); background: var(--surface-2); outline: none; }
+.notifications-panel button { display: grid; gap: 3px; text-align: left; }
+.notifications-panel button span { color: var(--text); font-weight: 700; }
+.notifications-panel button small { color: var(--muted); line-height: 1.35; white-space: normal; }
+@media (max-width: 700px) { .wellness-breakdown { flex-wrap: wrap; }.wellness-breakdown span { min-width: 44%; }.wellness-hero-score strong { font-size: 40px; } }
