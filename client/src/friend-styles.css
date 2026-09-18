@@ -93,3 +93,21 @@
 @keyframes level-up-progress { from { transform: scaleX(0); } to { transform: scaleX(1); } }
 @keyframes level-up-spin { to { rotate: 360deg; } }
 @media (prefers-reduced-motion: reduce) { .level-up-overlay *, .level-up-overlay::before, .level-up-overlay::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; } }
+
+.checklist-trigger.active { color: #fff; background: var(--violet); box-shadow: 0 8px 20px rgba(91, 76, 232, .24); }
+.checklist-popover { width: min(330px, calc(100vw - 36px)); padding: 15px; }
+.checklist-popover-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 11px; }
+.checklist-popover-head strong { color: var(--text); font-size: 13px; }
+.checklist-popover-head span { color: var(--muted); font-size: 10px; }
+.checklist-manager-list { display: grid; gap: 5px; max-height: 190px; overflow-y: auto; }
+.checklist-manager-row { display: flex; align-items: center; gap: 8px; min-height: 34px; padding: 4px 3px; border-bottom: 1px solid var(--border); }
+.quest-toggle { display: grid; place-items: center; width: 22px; height: 22px; flex: 0 0 22px; padding: 0; border: 1px solid var(--border); border-radius: 7px; color: #fff; background: transparent; cursor: pointer; }
+.quest-toggle.checked { border-color: var(--violet); background: var(--violet); }
+.quest-toggle:not(.checked) span { width: 6px; height: 6px; border-radius: 50%; background: var(--muted); }
+.quest-manager-title { min-width: 0; flex: 1; overflow: hidden; color: var(--text); font-size: 11px; text-overflow: ellipsis; white-space: nowrap; }
+.quest-manager-title.completed { color: var(--muted); text-decoration: line-through; }
+.quest-remove-button { display: grid; place-items: center; width: 27px; height: 27px; flex: 0 0 27px; padding: 0; border: 0; border-radius: 7px; color: var(--muted); background: transparent; cursor: pointer; }
+.quest-remove-button:hover { color: #ef6d78; background: rgba(239, 109, 120, .1); }
+.quest-remove-button:disabled { opacity: .45; cursor: wait; }
+.checklist-add-label { margin: 13px 0 6px; color: var(--violet); font-size: 10px; font-weight: 800; letter-spacing: .04em; }
+.checklist-manager-hint { display: block; margin-top: 9px; color: var(--muted); font-size: 9px; line-height: 1.4; }

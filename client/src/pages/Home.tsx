@@ -23,6 +23,7 @@ import {
   ShieldCheck,
   Sparkles,
   Sun,
+  Trash2,
   Target,
   Timer,
   Trophy,
@@ -185,6 +186,10 @@ function AuthenticatedHome({ user, onLogout }: { user: { name?: string | null; e
     onSuccess: () => { setNewQuest(""); void utils.quests.list.invalidate(); showToast("Daily quest added"); },
     onError: (error) => showToast(error.message),
   });
+  const removeDailyQuestMutation = trpc.quests.remove.useMutation({
+    onSuccess: () => { void utils.quests.list.invalidate(); void utils.dashboard.progress.invalidate(); showToast("Daily quest removed"); },
+    onError: (error) => showToast(error.message),
+  });
   const simulatorMutation = trpc.activities.simulate.useMutation({
     onSuccess: (result, input) => {
       if (input.type === "STEPS") setSimulatedSteps((value) => value + (input.value ?? 1000));
@@ -245,6 +250,11 @@ function AuthenticatedHome({ user, onLogout }: { user: { name?: string | null; e
     const title = newQuest.trim();
     if (!title || addDailyQuestMutation.isPending) return;
     addDailyQuestMutation.mutate({ title });
+  };
+
+  const removeDailyQuest = (id: number) => {
+    if (removeDailyQuestMutation.isPending) return;
+    removeDailyQuestMutation.mutate({ id });
   };
 
   const askAi = () => {
@@ -344,7 +354,7 @@ function AuthenticatedHome({ user, onLogout }: { user: { name?: string | null; e
 
           <section className="dashboard-grid">
             <article className="card quest-card">
-              <div className="section-header"><div><div className="section-title"><Target size={18} /> Daily quest</div><span className="section-subtitle">Tap the check to manage today's checklist</span></div><button className="checklist-trigger" aria-label="Open daily checklist" onClick={() => setQuestMenuOpen((value) => !value)}><Check size={20} /></button>{questMenuOpen && <div className="mini-popover checklist-popover"><strong>Daily checklist</strong>{dailyQuests.map((quest, index) => <button className={dailyDone[index] ? "checked" : ""} key={`${quest}-${index}`} onClick={() => toggleDailyQuest(index)}>{dailyDone[index] ? "✓" : "○"} {quest}</button>)}<div className="checklist-add"><input value={newQuest} onChange={(event) => setNewQuest(event.target.value)} placeholder="Add a daily quest" /><button aria-label="Add daily quest" onClick={addDailyQuest}>+</button></div><div className="completion-pie" style={{ background: `conic-gradient(var(--violet) ${dailyPercent}%, var(--surface-2) 0)` }}><span>{dailyPercent}%</span></div><small>{dailyDone.filter(Boolean).length} of {dailyQuests.length} complete</small></div>}</div>
+              <div className="section-header"><div><div className="section-title"><Target size={18} /> Daily quest</div><span className="section-subtitle">Tap the check to manage today's checklist</span></div><button className={`checklist-trigger ${questMenuOpen ? "active" : ""}`} aria-label="Manage daily checklist" aria-expanded={questMenuOpen} onClick={() => setQuestMenuOpen((value) => !value)}><Check size={20} /></button>{questMenuOpen && <div className="mini-popover checklist-popover"><div className="checklist-popover-head"><strong>Manage daily quests</strong><span>{dailyQuests.length} active</span></div><div className="checklist-manager-list">{dailyQuestRows.map((quest, index) => <div className="checklist-manager-row" key={quest.id}><button className={dailyDone[index] ? "checked quest-toggle" : "quest-toggle"} onClick={() => toggleDailyQuest(index)}>{dailyDone[index] ? <Check size={13} /> : <span />}</button><span className={dailyDone[index] ? "quest-manager-title completed" : "quest-manager-title"}>{quest.title}</span><button className="quest-remove-button" aria-label={`Remove ${quest.title}`} disabled={removeDailyQuestMutation.isPending} onClick={() => removeDailyQuest(quest.id)}><Trash2 size={14} /></button></div>)}</div><div className="checklist-add-label">Add another quest</div><div className="checklist-add"><input value={newQuest} onChange={(event) => setNewQuest(event.target.value)} onKeyDown={(event) => { if (event.key === "Enter") addDailyQuest(); }} placeholder="e.g. 10 min stretch" /><button aria-label="Add another daily quest" disabled={addDailyQuestMutation.isPending} onClick={addDailyQuest}>+</button></div><small className="checklist-manager-hint">Remove old quests anytime. Completed quests still keep their XP.</small></div>}</div>
               <div className="quest-body checklist-body"><div className="quest-copy"><h2>Daily checklist</h2><div className="inline-checklist">{dailyQuests.map((quest, index) => <button className={dailyDone[index] ? "checked" : ""} key={`${quest}-inline`} onClick={() => toggleDailyQuest(index)}><span>{dailyDone[index] ? <Check size={14} /> : <span className="empty-check" />}</span>{quest}</button>)}<div className="inline-add"><input value={newQuest} onChange={(event) => setNewQuest(event.target.value)} placeholder="Add daily quest" /><button onClick={addDailyQuest} aria-label="Add daily quest">+</button></div></div></div><ProgressRing value={dailyPercent} size={190} /></div>
               <div className="quest-foot"><span><Check size={16} /> {dailyDone.filter(Boolean).length} / {dailyQuests.length} complete</span><span><Zap size={15} /> {dailyPercent === 100 ? "Daily goal complete" : "Keep going"}</span></div>
             </article>
