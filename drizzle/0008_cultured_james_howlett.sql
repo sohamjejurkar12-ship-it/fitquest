@@ -1,0 +1,1 @@
+ALTER TABLE `fitness_profiles` ADD `levelUpCelebration` int DEFAULT 1 NOT NULL;

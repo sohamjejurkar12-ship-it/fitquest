@@ -35,6 +35,7 @@ export const fitnessProfiles = mysqlTable("fitness_profiles", {
   institution: varchar("institution", { length: 180 }),
   photoUrl: varchar("photoUrl", { length: 500 }),
   visibility: mysqlEnum("visibility", ["public", "friends", "private"]).default("public").notNull(),
+  levelUpCelebration: int("levelUpCelebration").default(1).notNull(),
   updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
 });
 

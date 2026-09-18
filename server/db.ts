@@ -89,12 +89,12 @@ export async function getUserByOpenId(openId: string) {
   return result.length > 0 ? result[0] : undefined;
 }
 
-export async function updateUserProfile(userId: number, name: string, status: string | null, username: string | null, institution: string | null, photoUrl: string | null, visibility: "public" | "friends" | "private" = "public") {
+export async function updateUserProfile(userId: number, name: string, status: string | null, username: string | null, institution: string | null, photoUrl: string | null, visibility: "public" | "friends" | "private" = "public", levelUpCelebration = true) {
   const db = await getDb();
   if (!db) throw new Error("Database is unavailable");
   await db.update(users).set({ name }).where(eq(users.id, userId));
-  await db.insert(fitnessProfiles).values({ userId, status, username, institution, photoUrl, visibility }).onDuplicateKeyUpdate({ set: { status, username, institution, photoUrl, visibility } });
-  return { name, status, username, institution, photoUrl, visibility };
+  await db.insert(fitnessProfiles).values({ userId, status, username, institution, photoUrl, visibility, levelUpCelebration: levelUpCelebration ? 1 : 0 }).onDuplicateKeyUpdate({ set: { status, username, institution, photoUrl, visibility, levelUpCelebration: levelUpCelebration ? 1 : 0 } });
+  return { name, status, username, institution, photoUrl, visibility, levelUpCelebration };
 }
 
 // TODO: add feature queries here as your schema grows.
